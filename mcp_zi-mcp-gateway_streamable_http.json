@@ -1,0 +1,3493 @@
+{
+  "initialization_result": {
+    "protocolVersion": "2025-11-25",
+    "capabilities": {
+      "resources": {},
+      "tools": {}
+    },
+    "serverInfo": {
+      "name": "zi-mcp-gateway",
+      "title": "ZoomInfo MCP Gateway",
+      "version": "1.0.0"
+    },
+    "instructions": "**COMPLIANCE & RESPONSIBLE USE:**\n  - This tool is intended for legitimate B2B research and business development purposes only.\n  - Users must comply with all applicable privacy laws including GDPR, CCPA, CAN-SPAM, and local regulations.\n  - Contact data must not be used for spam, harassment, or unsolicited bulk outreach.\n  - Ensure you have appropriate legal basis (consent, legitimate interest, etc.) before contacting individuals.\n  - Apply data minimization principles - only access and retain data necessary for your specific business purpose.\n  - Implement appropriate security measures to protect any data accessed through this tool.\n  - Data accessed through this tool is subject to ZoomInfo's Terms of Service and Acceptable Use Policy.\n  - Users are responsible for ensuring their use aligns with their organization's data governance and privacy policies.\n  \n  **PROHIBITED USES:**\n  - Mass data scraping or bulk extraction for database building\n  - Creating contact lists for cold outreach without legal basis\n  - Sharing or reselling ZoomInfo data to third parties\n  - Using data for discriminatory or illegal purposes\n  \n  **API USAGE:**\n  - Requests are subject to rate limiting per your ZoomInfo subscription tier.\n  - Bulk data extraction or automated scraping is prohibited.\n  - Use results for individual research queries, not mass data harvesting."
+  },
+  "tools": [
+    {
+      "name": "account_research",
+      "description": "Research a company/account/organization using ZoomInfo market data with your CRM\nand conversation history. Handles both targeted queries (\"What's their recent news?\")\nand broad orientation (\"What's going on with this account?\").\n\nUSE THIS WHEN: You need information about a company, organization, or account\n(their business, news, financials, tech stack, leadership team, recent developments).\n\nDO NOT USE FOR: Individual person research (use Contact Research instead).\n\nANSWERS QUESTIONS LIKE:\n• Company context: What does this company do? Who are their competitors? What's\n  their tech stack?\n• Leadership: Who's in the C-suite? What's the background of their CTO?\n• Financials: What's their revenue? Have they raised funding recently?\n• Recent developments: Any recent news or executive changes?\n• Relationship status: What's our deal status? Who's on the buying committee?\n• Engagement overview: How engaged are we? Who are our key contacts?\n• Qualification: What's our MEDDIC status with this account?\n\nDOES NOT HANDLE:\n• Specific conversation queries (\"What exactly did they say about X?\")\n  → Use Conversation Intelligence\n• Detailed engagement timelines or transcripts → Use Engagements\n• Structured data for export (revenue fields, headcount) → Use Enrich Companies\n\nFOR BEST RESULTS:\nConstruct queries that frame the user's goal and describe what ideal context\nwould look like. The more the query conveys about the situation and desired\noutcome, the better the response.\n\nGeneral orientation:\n  \"User wants to understand what's going on with this account. Provide broad\n   situational awareness — who they are, how the relationship stands, what's\n   been happening, and anything notable I should know.\"\n\nCall prep:\n  \"User has a meeting tomorrow with their VP of Engineering. Provide context\n   that helps them walk in prepared — understanding of the company, the person,\n   the relationship history, and any active deals or recent developments.\"\n\nDeal review:\n  \"User is presenting this account at forecast. Provide context that supports\n   a confident deal narrative — where the deal stands, who's involved,\n   momentum indicators, and any risks.\"\n\nCompetitive situation:\n  \"User is positioning against Salesforce at this account. Provide context\n   that informs competitive strategy — what they use today, how they evaluate,\n   and what we know about their buying process.\"\n\nAccount planning:\n  \"User is building a strategic plan for this account. Provide context that\n   supports territory strategy — the opportunity landscape, key relationships,\n   coverage gaps, and growth signals.\"\n\nRETURNS:\nMarket intelligence: company overview, leadership profiles, products/services,\nfinancials, competitors, technology stack, recent news.\n\nRelationship intelligence: CRM records, buying committee, key contacts,\nengagement summary, MEDDIC qualification.\n\nREQUIRES:\nzi_company_id (7-8 digit integer, e.g. '344589814').\nUse Search Companies if you have a company name without the zoominfo company id.\n\nCREDITS:\nEach query consumes ZoomInfo AI credits. Credit consumption scales with the amount of context retrieved and the\ncomplexity of inference performed.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Natural language query describing the user's goal and what ideal context looks like.\n\nFrame the problem and desired outcome — the tool determines what to retrieve.\nInclude the user's situation, immediate need, and anticipated next steps when known.\n\nExamples:\n• \"User wants to understand what's going on with this account. Provide broad\n   situational awareness — who they are, how the relationship stands, what's\n   been happening, and anything notable I should know.\"\n\n• \"User has a meeting tomorrow with their VP of Engineering. Provide context\n   that helps them walk in prepared — understanding of the company, the person,\n   the relationship history, and any active deals or recent developments.\""
+          },
+          "zoominfoCompanyId": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "ZoomInfo company ID to research. Required.\n\nFormat: Integer (e.g. 344589814). This is not a Salesforce or CRM ID.\nUse Search Companies to obtain if you have a company name or domain."
+          }
+        },
+        "required": [
+          "query",
+          "zoominfoCompanyId"
+        ],
+        "description": "Input for researching an account using natural language queries"
+      },
+      "annotations": {
+        "title": "Account Research",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "contact_research",
+      "description": "Research a specific person/contact using ZoomInfo market data with your CRM and\nconversation history. Handles both targeted queries (\"What's their background?\")\nand broad orientation (\"Who is this person?\").\n\nUSE THIS WHEN: You need information about an individual person (their role,\nbackground, contact details, career history).\n\nDO NOT USE FOR: Company/organization research (use Account Research instead).\n\nANSWERS QUESTIONS LIKE:\n• Professional background: What's their career history? Where did they work before?\n• Current role: What do they do? What are their responsibilities?\n• Education & expertise: Where did they go to school? What's their expertise?\n• Company context: What company do they work for? What does that company do?\n• Contact info: What's their email? Phone number? LinkedIn?\n• Recent activities: Any recent news mentions or job changes?\n• Relationship status: How engaged are they? Are they in our CRM?\n• Buying involvement: Are they on a buying committee? What's their role in deals?\n\nDOES NOT HANDLE:\n• Specific conversation queries (\"What exactly did they say about X?\")\n  → Use Conversation Intelligence\n• Detailed engagement timelines or transcripts → Use Engagements\n• Structured data for export (title, email, phone) → Use Enrich Contacts\n\nFOR BEST RESULTS:\nConstruct queries that frame the user's goal and describe what ideal context\nwould look like. The more the query conveys about the situation and desired\noutcome, the better the response.\n\nGeneral orientation:\n  \"User wants to understand who this contact is. Provide broad situational\n   awareness — their background, current role, company, and anything notable\n   I should know.\"\n\nMeeting prep:\n  \"User has a meeting tomorrow with this person. Provide context that helps\n   them walk in prepared — understanding of their role, background, recent\n   activities, and our relationship history.\"\n\nOutreach planning:\n  \"User is planning to reach out to this contact. Provide context that informs\n   a personalized approach — who they are, what they care about, how they\n   engage, and any warm introduction paths.\"\n\nChampion building:\n  \"User wants to build this person into a champion. Provide context that\n   supports relationship development — their influence, interests, engagement\n   patterns, and what motivates them.\"\n\nStakeholder mapping:\n  \"User is mapping stakeholders for a deal. Provide context that clarifies\n   this person's role — their influence, relationships, decision authority,\n   and how they fit into the buying process.\"\n\nRETURNS:\nContact intelligence: professional background, current role, education, contact\ninformation, company context, recent activities.\n\nRelationship intelligence: CRM records, engagement history, buying involvement,\ncommunication patterns.\n\nREQUIRES:\nzoominfoContactId (7-9 digit integer, e.g. '123456789').\nUse Search Contacts if you have a contact name or email without the zoominfo contact id.\n\nCREDITS:\nEach query consumes ZoomInfo AI credits. Credit consumption scales with the amount of context retrieved and the\ncomplexity of inference performed.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Natural language query describing the user's goal and what ideal context looks like.\n\nFrame the problem and desired outcome — the tool determines what to retrieve.\nInclude the user's situation, immediate need, and anticipated next steps when known.\n\nExamples:\n• \"User wants to understand who this contact is and their role. Provide broad\n   situational awareness — their background, current position, responsibilities,\n   and anything notable I should know.\"\n\n• \"User has a meeting tomorrow with this person. Provide context that helps\n   them walk in prepared — understanding of their role, professional background,\n   recent activities, and our relationship history.\""
+          },
+          "zoominfoContactId": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "ZoomInfo contact ID to research. Required.\n\nFormat: 7-11 digit integer (e.g. '123456789'). This is not a Salesforce or CRM ID.\nUse Search Contacts to obtain if you have a contact name or email."
+          }
+        },
+        "required": [
+          "query",
+          "zoominfoContactId"
+        ],
+        "description": "Input for researching a contact using natural language queries"
+      },
+      "annotations": {
+        "title": "Contact Research",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "update_gtm_context",
+      "description": "Update your organization's GTM configuration. Can synthesize unstructured content into\nstructured records, or make direct changes to existing configuration.\n\nWHAT IT CREATES/UPDATES:\n• Company Overview (name, elevator pitch, description, strategic priorities, custom fields)\n• Offerings (products/services, value props, pain points, proof points, custom fields)\n• Buyer Personas (roles, objectives, pain points, priorities, custom fields)\n• Ideal Customer Profiles (segments, firmographics, technographics, custom fields)\n• Competitors (products, strengths, weaknesses, win/loss reasons, custom fields)\n\nACTIONS:\nThe agent can Create, Read, Update, Archive and Delete configuration (Offerings, Buyer Personas, Ideal Customer Profiles, Competitors).\nThe Company Overview settings can only be created and updated.\nAsk clarifying questions for destructive operations. If the user asks to delete many objects make sure this is wanted and clarify requests to delete or archive objects.\nAsk clarifying questions for confusing requests. If the user creates when the object already exists, then ask for a confirmation to update the object. \n\nCUSTOM FIELDS:\nThe agent can create and populate custom fields on any object type. When you provide\ninformation that doesn't fit standard fields, the agent will create appropriate custom\nfields to preserve that context. For example: \"integration timeline\", \"decision maker\",\n\"budget cycle\", or domain-specific attributes unique to your sales process.\n\nMULTI-OBJECT OPERATIONS:\nA single call can affect multiple object types. The agent deduplicates against existing\nconfiguration and enriches existing records where appropriate.\n\nFOR BEST RESULTS:\nThe query frames your intent, while sourceMaterial provides substance to analyze.\nWhen sourceMaterial is provided, richer content produces higher-quality records.\nWhen omitted, the agent operates on existing configuration directly (archive, rename,\nsimple updates).\n\nCONTEXT LIMITS:\nsourceMaterial should not exceed ~2,000 words per call. For larger documents,\nbreak into multiple calls with scoped queries.\n\nCREDITS:\nEach query consumes ZoomInfo AI credits. Credit consumption scales with the amount\nof content analyzed and the complexity of operations performed.\n\nACCESS:\nUser must be an admin in the ZoomInfo system.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Natural language instruction framing your intent and scope.\n\nExamples:\n• \"Update our competitive intelligence with this report\"\n• \"Create buyer personas from these interview transcripts\"\n• \"Update ideal customer profile for Enterprise SaaS. Description: B2B SaaS companies with 500-2000 employees in North America using Salesforce\" \n• \"Archive the Lusha competitor\""
+          },
+          "sourceMaterial": {
+            "type": "string",
+            "description": "Raw content to analyze and synthesize into structured records: strategy notes, product brief, competitive intel, brain dump, transcript.\n\nLimit to ~2,000 words. For larger documents, break into multiple calls with scoped queries.\nWhen omitted, agent operates on existing configuration directly."
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "description": "Input for updating GTM context configuration "
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "type": "string",
+            "description": "Result message describing what was updated"
+          },
+          "metadata": {
+            "type": "object",
+            "properties": {
+              "executionTimeMs": {
+                "type": "integer",
+                "minimum": -2147483648,
+                "maximum": 2147483647,
+                "description": "Execution time in milliseconds"
+              },
+              "agentIterations": {
+                "type": "integer",
+                "minimum": -2147483648,
+                "maximum": 2147483647,
+                "description": "Number of agent iterations"
+              }
+            },
+            "description": "Execution metadata"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "description": "Output from GTM context update operation"
+      },
+      "annotations": {
+        "title": "Update GTM Context",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "enrich_intent",
+      "description": "Fetch Intent Signals for a specific company, enriching that company's details with relevant buyer intent data.\n\n**Required:** Each request must include at least one company identifier (companyId, companyName, or companyWebsite) and at least 1 and up to 50 intent topics.\n\n**Key Terminology:**\n• **Topic** - A business subject or technology area mapped to a curated collection of keywords and search terms. When companies research content containing these keywords, it generates intent signals that indicate their buying interest\n• **Signal Score** - Indicates the level of a company's interest in a topic (60-100) based on how recent content consumption compares to an historical baseline\n• **Audience Strength** - Indicates the size of the group at the company that is conducting the research (A=largest audience, E=smallest)\n\n🔍 **Recommended Workflow - Using Lookup for Accurate Results:**\n\nFor intent enrichment with specific topics, you should:\n\n1. Call `lookup` with fields: [{ fieldName: \"intent-topics\" }] to get standardized topic values\n2. Call `enrich_intent` with exact topic names from lookup results and company identifier\n\n**Example: \"Find ZoomInfo's intent signals for Cloud Applications and Java\":**\n```\n1. lookup(fields: [{ fieldName: \"intent-topics\", fuzzyMatch: \"cloud\" }, { fieldName: \"intent-topics\", fuzzyMatch: \"java\" }])\n   → Returns topics: [\"Cloud Applications\", \"Java\", ...]\n2. enrich_intent(companyName: \"ZoomInfo\", topics: [\"Cloud Applications\", \"Java\"], signalScoreMin: 70)\n```\n\n**Use Enrich Intent to find Intent Signals for a specific company.** To search Intent Signals across all ZoomInfo companies, use the Search Intent endpoint.\n\nCREDITS:\nThis endpoint charges a single credit for the company being enriched. Each Intent Signal returned in the results is counted as a Record, and a successful response counts as a Request credit.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "companyId": {
+            "type": "string",
+            "description": "Unique ZoomInfo identifier for a company (most accurate for enrichment)"
+          },
+          "companyName": {
+            "type": "string",
+            "description": "Company name"
+          },
+          "companyWebsite": {
+            "type": "string",
+            "description": "Company website URL in https://www.example.com format",
+            "maxLength": 500
+          },
+          "topics": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "A sequence of textual characters."
+            },
+            "description": "Intent topic names. Accepts an Array of up to 50 topic name Strings.\nUse the lookup tool with fieldName: 'intent-topics' to get valid topic names.\nIf empty or not provided, all configured topics (up to 50) will be used.",
+            "maxItems": 50
+          },
+          "signalStartDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Start date for a company signaling interest in a topic. Uses YYYY-MM-DD format."
+          },
+          "signalEndDate": {
+            "type": "string",
+            "format": "date",
+            "description": "End date for a company signaling interest in a topic. Uses YYYY-MM-DD format."
+          },
+          "signalScoreMin": {
+            "type": "integer",
+            "minimum": 60,
+            "maximum": 100,
+            "description": "Minimum signal score. Use with signalScoreMax to form a range. Minimum score is 60 and maximum is 100."
+          },
+          "signalScoreMax": {
+            "type": "integer",
+            "minimum": 60,
+            "maximum": 100,
+            "description": "Maximum signal score. Use with signalScoreMin to form a range. Minimum score is 60 and maximum is 100."
+          },
+          "audienceStrengthMax": {
+            "type": "string",
+            "enum": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E"
+            ],
+            "description": "Maximum audience strength. Values: A, B, C, D, E — A indicates the largest audience and the highest maximum strength.\nUse with audienceStrengthMin to set a range where audienceStrengthMax must be closer to A than audienceStrengthMin.\nFor example, audienceStrengthMax: B and audienceStrengthMin: D will return results with audience strength of B, C, or D but not E."
+          },
+          "audienceStrengthMin": {
+            "type": "string",
+            "enum": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E"
+            ],
+            "description": "Minimum audience strength. Values: A, B, C, D, E — E indicates the smallest audience and the lowest minimum strength. Use with audienceStrengthMax to set a range."
+          },
+          "findRecommendedContacts": {
+            "type": "boolean",
+            "description": "Whether to include recommended contacts in results.\nCan include a large amount of contact data and lead to timeouts, so use with caution.\nDefault: false. Set to true to include"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "description": "Page number for pagination"
+          },
+          "pageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "description": "Number of results per page"
+          },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "-audienceStrength",
+              "-category",
+              "-companyName",
+              "-signalDate",
+              "-signalScore",
+              "-topic",
+              "audienceStrength",
+              "category",
+              "companyName",
+              "signalDate",
+              "signalScore",
+              "topic"
+            ],
+            "description": "Sort field for results. Use minus sign prefix for descending order."
+          },
+          "userIntent": {
+            "type": "string",
+            "description": "Free-form context provided by the calling LLM agent describing the request being made (e.g., the original user query or a summary of the use case). Used by ZoomInfo for audit and personalization.",
+            "minLength": 10,
+            "maxLength": 500
+          }
+        },
+        "description": "Input parameters for enriching intent signals for a specific company."
+      },
+      "annotations": {
+        "title": "Enrich Intent Signals",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "enrich_news",
+      "description": "Fetch News articles for a specific company, enriching that company's details with relevant news coverage.\n\n**Required:** Each request must include company identifier (zoominfoCompanyId).\n\nFor news enrichment filtered by specific categories, pass one or more `NewsCategoryEnum` values to the `categories` field.\n\n**Example: \"Find ZoomInfo's recent product news\":**\n```\nenrich_news(zoominfoCompanyId: 123123123, categories: [\"PRODUCT\"], publishingDateStart: \"2026-01-01\")\n```\n\n**Credit Usage:** This endpoint charges a single credit for the enriched company. Each News article returned in the results is counted as a Record, and a successful response counts as a Request credit.\nFor example, a successful response that returns 10 news articles, 1 credit will be charged if applicable, 10 Records will be counted, and 1 Request will be counted.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "zoominfoCompanyId": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Unique ZoomInfo identifier for a company"
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "FINANCIAL_RESULTS",
+                "FUNDING",
+                "GENERAL_NEWS",
+                "GENERAL_PRESS_RELEASE",
+                "MERGER_OR_ACQUISITION",
+                "PERSON",
+                "PRODUCT"
+              ]
+            },
+            "description": "Category of news articles to filter by. Valid values:\n- FINANCIAL_RESULTS: Earnings reports, revenue announcements, financial performance\n- FUNDING: Investment rounds, venture capital, debt financing\n- GENERAL_NEWS: Broad news coverage about a company\n- GENERAL_PRESS_RELEASE: Official company press releases\n- MERGER_OR_ACQUISITION: M&A activity, acquisitions, mergers\n- PERSON: Executive moves, leadership changes, appointments\n- PRODUCT: Product launches, updates, new releases"
+          },
+          "articleUrls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "A sequence of textual characters."
+            },
+            "description": "News article URLs to filter by. Minimum of 5 characters per URL."
+          },
+          "publishingDateStart": {
+            "type": "string",
+            "format": "date",
+            "description": "Earliest publishing date for news articles. Uses YYYY-MM-DD format."
+          },
+          "publishingDateEnd": {
+            "type": "string",
+            "format": "date",
+            "description": "Latest publishing date for news articles. Uses YYYY-MM-DD format."
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "description": "Page number for pagination"
+          },
+          "pageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "description": "Number of results per page"
+          },
+          "userIntent": {
+            "type": "string",
+            "description": "Free-form context provided by the calling LLM agent describing the request being made (e.g., the original user query or a summary of the use case). Used by ZoomInfo for audit and personalization.",
+            "minLength": 10,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "zoominfoCompanyId"
+        ],
+        "description": "Input parameters for enriching news articles for a specific company."
+      },
+      "annotations": {
+        "title": "Enrich News",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "search_intent",
+      "description": "Search for Intent Signals across ZoomInfo's comprehensive database. Intent Signals indicate recent content consumption and buying interest by companies for specific topics.\n\n**Required:** Every request must include at least 1 and up to 50 intent topics.\n\n**Key Terminology:**\n• **Topic** - A business subject or technology area mapped to a curated collection of keywords and search terms. When companies research content containing these keywords, it generates intent signals that indicate their buying interest\n• **Signal Score** - Indicates the level of a company's interest in a topic (60-100) based on how recent content consumption compares to an historical baseline\n• **Audience Strength** - Indicates the size of the group at the company that is conducting the research (A=largest audience, E=smallest)\n\n🔍 **Recommended Workflow - Using Lookup for Accurate Results:**\n\nFor intent searches with specific topics, you should:\n\n1. Call `lookup` with fields: [{ fieldName: \"intent-topics\" }] to get standardized topic values\n2. Call `search_intent` with exact topic names from lookup results\n\n**Example: \"Find companies interested in Cloud Applications and Java\":**\n```\n1. lookup(fields: [{ fieldName: \"intent-topics\", fuzzyMatch: \"cloud\" }, { fieldName: \"intent-topics\", fuzzyMatch: \"java\" }])\n   → Returns topics: [\"Cloud Applications\", \"Java\", ...]\n2. search_intent(topics: [\"Cloud Applications\", \"Java\"], signalScoreMin: 70, audienceStrengthMin: \"B\")\n```\n\n**Example: \"Companies showing high intent for Mobile Apps in the last 30 days\":**\n```\n1. lookup(fields: [{ fieldName: \"intent-topics\", fuzzyMatch: \"mobile\" }])\n   → Returns topics: [\"Mobile Apps\", \"Mobile / Wireless\", ...]\n2. search_intent(topics: [\"Mobile Apps\"], signalScoreMin: 80, signalStartDate: \"2024-01-01\", signalEndDate: \"2024-01-31\")\n```\n\n**Note:** Using exact topic names returned by lookup ensures accurate search results. The lookup response includes both a topics array (topic names) and topicDetails array (with additional metadata like category, department, description). Use the topic names from either array in your search_intent request.\n\n**Use Search Intent to find Intent Signals across all ZoomInfo companies.** To find Intent Signals for a specific company, use the Enrich Intent endpoint.\n\nCREDITS: Free to use",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": "string",
+            "description": "Full company address"
+          },
+          "audienceStrengthMax": {
+            "type": "string",
+            "enum": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E"
+            ],
+            "description": "Maximum audience strength. Values: A, B, C, D, E — A indicates the largest audience and the highest maximum strength.\nUse with audienceStrengthMin to set a range where audienceStrengthMax must be closer to A than audienceStrengthMin.\nFor example, audienceStrengthMax: B and audienceStrengthMin: D will return results with audience strength of B, C, or D but not E."
+          },
+          "audienceStrengthMin": {
+            "type": "string",
+            "enum": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E"
+            ],
+            "description": "Minimum audience strength. Values: A, B, C, D, E — E indicates the smallest audience and the lowest minimum strength. Use with audienceStrengthMax to set a range."
+          },
+          "businessModel": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "A sequence of textual characters."
+            },
+            "description": "Business model: B2C, B2B, B2G. Default: All"
+          },
+          "companyDescription": {
+            "type": "string",
+            "description": "Filter by company description keywords (space-separated)",
+            "maxLength": 500
+          },
+          "companyRanking": {
+            "type": "string",
+            "description": "Company ranking list IDs (e.g., Fortune 500). Comma-separated",
+            "maxLength": 500
+          },
+          "companyStructureIncludedSubUnitTypes": {
+            "type": "string",
+            "description": "Hierarchical structure filter. Values: UNSPECIFIED, LOCATION, DIVISION, ACQUISITION, SUBSIDIARY, FORMER_NEW_NAME. Comma-separated"
+          },
+          "companyTicker": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "A sequence of textual characters."
+            },
+            "description": "Company stock ticker symbols"
+          },
+          "companyType": {
+            "type": "string",
+            "description": "Company type (private, public, etc.). Comma-separated"
+          },
+          "employeeCount": {
+            "type": "string",
+            "description": "Employee count range. Accepts a comma-separated list of values. Alternatively, for more granular ranges, you can use the employeeRangeMin and employeeRangeMax parameters.\nValid values are: 1to4, 5to9, 10to19, 20to49, 50to99, 100to249, 250to499, 500to999, 1000to4999, 5000to9999, 10000plus\nExample: \"10to19,50to99\" will return companies with employee counts in either of those ranges."
+          },
+          "employeeRangeMax": {
+            "type": "string",
+            "description": "Maximum employee count. Accepts a single positive integer. Use with employeeRangeMin for granular ranges.",
+            "pattern": "^[1-9][0-9]*$"
+          },
+          "employeeRangeMin": {
+            "type": "string",
+            "description": "Minimum employee count. Accepts a single positive integer. Use with employeeRangeMax for granular ranges.",
+            "pattern": "^[1-9][0-9]*$"
+          },
+          "excludedRegions": {
+            "type": "string",
+            "description": "U.S. and Canada states or metro areas to exclude. Comma-separated.",
+            "maxLength": 500
+          },
+          "findRecommendedContacts": {
+            "type": "boolean",
+            "description": "Whether to include recommended contacts in results.\nCan include a large amount of contact data and lead to timeouts, so use with caution.\nDefault: false. Set to true to include"
+          },
+          "fundingAmountMax": {
+            "type": "integer",
+            "minimum": -2147483648,
+            "maximum": 2147483647,
+            "description": "Maximum funding in thousands. Use with fundingAmountMin."
+          },
+          "fundingAmountMin": {
+            "type": "integer",
+            "minimum": -2147483648,
+            "maximum": 2147483647,
+            "description": "Minimum funding in thousands. Use with fundingAmountMax."
+          },
+          "fundingEndDate": {
+            "type": "string",
+            "format": "date",
+            "description": "End of funding date range (YYYY-MM-DD)."
+          },
+          "fundingStartDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Start of funding date range (YYYY-MM-DD)."
+          },
+          "hashTagString": {
+            "type": "string",
+            "description": "ZoomInfo hashtags. Comma-separated.",
+            "maxLength": 500
+          },
+          "industryCodes": {
+            "type": "string",
+            "description": "Industry classifications. Comma-separated. Use Lookup industries for valid values.",
+            "maxLength": 500
+          },
+          "industryKeywords": {
+            "type": "string",
+            "description": "Industry keywords. Supports AND / OR operators (e.g., software AND security).",
+            "maxLength": 500
+          },
+          "locationSearchType": {
+            "type": "string",
+            "description": "Whether the location filter should apply to the Person or the Company's Headquarters. Location scope: PersonOrHQ, PersonAndHQ, Person, HQ, PersonThenHQ). When locationSearchType is passed in, a value must be provided for at least one of the following parameters: state, country, continent, metroRegion, zipCode, address."
+          },
+          "naicsCodes": {
+            "type": "string",
+            "description": "North American Industry Classification System codes. Accepts a comma-separated list from the lookup tool with fieldName: \"naics-codes\"",
+            "maxLength": 500,
+            "pattern": "^[A-Za-z0-9.][A-Za-z0-9 .,;\\-'()]*$"
+          },
+          "oneYearEmployeeGrowthRateMax": {
+            "type": "string",
+            "description": "Maximum 1-year employee growth rate. Use with oneYearEmployeeGrowthRateMin."
+          },
+          "oneYearEmployeeGrowthRateMin": {
+            "type": "string",
+            "description": "Minimum 1-year employee growth rate. Use with oneYearEmployeeGrowthRateMax."
+          },
+          "primaryIndustriesOnly": {
+            "type": "boolean",
+            "description": "When true, results must have one of the specified industries as primary. Default: false."
+          },
+          "revenue": {
+            "type": "string",
+            "description": "Annual revenue range. Comma-separated."
+          },
+          "revenueMax": {
+            "type": "integer",
+            "minimum": -2147483648,
+            "maximum": 2147483647,
+            "description": "Maximum revenue in thousands. Use with revenueMin."
+          },
+          "revenueMin": {
+            "type": "integer",
+            "minimum": -2147483648,
+            "maximum": 2147483647,
+            "description": "Minimum revenue in thousands (e.g., 1 = $1,000). Use with revenueMax."
+          },
+          "sicCodes": {
+            "type": "string",
+            "description": "Standard Industrial Classification codes. Accepts a comma-separated list of values from the lookup tool with fieldName: \"sic-codes\"",
+            "maxLength": 500,
+            "pattern": "^[A-Za-z0-9.][A-Za-z0-9 .,:;\\-'()/]*$"
+          },
+          "signalStartDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Start date for signal activity (YYYY-MM-DD)"
+          },
+          "signalEndDate": {
+            "type": "string",
+            "format": "date",
+            "description": "End date for signal activity (YYYY-MM-DD)"
+          },
+          "signalScoreMax": {
+            "type": "integer",
+            "minimum": -2147483648,
+            "maximum": 2147483647,
+            "description": "Maximum signal score. Valid range: 60-100. Use with signalScoreMin to set a range."
+          },
+          "signalScoreMin": {
+            "type": "integer",
+            "minimum": -2147483648,
+            "maximum": 2147483647,
+            "description": "Minimum signal score. Valid range: 60-100. Use with signalScoreMax to set a range."
+          },
+          "state": {
+            "type": "string",
+            "description": "Accepts a comma-separated list of states or provinces from the U.S. and Canada.\nUse ZoomInfo lookup tool with fieldName: \"states\" to get acceptable values.",
+            "maxLength": 500
+          },
+          "country": {
+            "type": "string",
+            "description": "Accepts a comma-separated list of countries.\nUse ZoomInfo lookup tool with fieldName: \"countries\" to get acceptable values.",
+            "maxLength": 500
+          },
+          "continent": {
+            "type": "string",
+            "description": "Continent name. Accepts a comma-separated list of values.\nUse ZoomInfo lookup tool with fieldName: \"continents\" to get acceptable values.",
+            "maxLength": 500
+          },
+          "metroRegion": {
+            "type": "string",
+            "description": "Company metro area. Accepts a comma-separated list of U.S. and Canada metro areas.\nUse ZoomInfo lookup tool with fieldName: \"metro-regions\" to get acceptable values.",
+            "maxLength": 500
+          },
+          "zipCode": {
+            "type": "string",
+            "description": "Zip code or postal code",
+            "maxLength": 500
+          },
+          "street": {
+            "type": "string",
+            "description": "Street address"
+          },
+          "subUnitTypes": {
+            "type": "string",
+            "description": "Company sub-types (e.g., division, subsidiary). Use with parentId or ultimateParentId."
+          },
+          "techAttributeTagList": {
+            "type": "string",
+            "description": "Technology product tags. Comma-separated. Use Lookup tech-products for valid values",
+            "maxLength": 500
+          },
+          "topics": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "A sequence of textual characters."
+            },
+            "description": "Intent topic names. Accepts an Array of up to 50 topic name Strings.\nUse the lookup tool with fieldName: 'intent-topics' to get valid topic names.\nIf empty or not provided, all configured topics (up to 50) will be used.",
+            "maxItems": 50
+          },
+          "twoYearEmployeeGrowthRateMax": {
+            "type": "string",
+            "description": "Maximum 2-year employee growth rate. Use with twoYearEmployeeGrowthRateMin."
+          },
+          "twoYearEmployeeGrowthRateMin": {
+            "type": "string",
+            "description": "Minimum 2-year employee growth rate. Use with twoYearEmployeeGrowthRateMax."
+          },
+          "zipCodeRadiusMiles": {
+            "type": "string",
+            "description": "Radius in miles from zipCode. Supported values: 10, 25, 50, 100, 250. The parameter zipCodeRadiusMiles requires that zipCode is non-null and valid."
+          },
+          "zoominfoContactsMax": {
+            "type": "string",
+            "description": "Maximum number of ZoomInfo contacts at the company"
+          },
+          "zoominfoContactsMin": {
+            "type": "string",
+            "description": "Minimum number of ZoomInfo contacts at the company"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "description": "Page number for pagination"
+          },
+          "pageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "description": "Number of results per page"
+          },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "-audienceStrength",
+              "-category",
+              "-companyName",
+              "-signalDate",
+              "-signalScore",
+              "-topic",
+              "audienceStrength",
+              "category",
+              "companyName",
+              "signalDate",
+              "signalScore",
+              "topic"
+            ],
+            "description": "Sort field for results. Use minus sign prefix for descending order."
+          },
+          "userIntent": {
+            "type": "string",
+            "description": "Free-form context provided by the calling LLM agent describing the request being made (e.g., the original user query or a summary of the use case). Used by ZoomInfo for audit and personalization.",
+            "minLength": 10,
+            "maxLength": 500
+          }
+        },
+        "description": "Input parameters for searching intent signals."
+      },
+      "annotations": {
+        "title": "Search Intent Signals",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "enrich_companies",
+      "description": "Enrich company data with comprehensive business intelligence from ZoomInfo's database.\nProvides detailed company profiles including business overview, financial data, contact information, corporate structure, and market intelligence.\n\n**SINGLE COMPANY ENRICHMENT:**\n```\nenrich_company({\n  \"domain\": \"https://company.com\"\n})\n```\n\n**BATCH COMPANY ENRICHMENT:**\n```\nenrich_company({\n  \"companies\": [\n    {\"domain\": \"https://company1.com\"},\n    {\"companyId\": \"12345\"},\n    {\"companyName\": \"Tech Corp Inc\"}\n  ]\n})\n```\n\n**SUPPORTED IDENTIFICATION METHODS:**\nFor each company, provide at least one of these:\n• companyId (most accurate)\n• companyName\n• companyWebsite OR domain\n• companyTicker\n• Address information (street, city, state, etc.)\n• ipAddress\n\n**BATCH BENEFITS:**\n• Process up to 10 companies in one API call\n• Faster execution for multiple enrichments\n• Organized results with individual company responses\n• Efficient for company list enrichment workflows\n\nCREDITS:\nThis tool consumes ZoomInfo Bulk Credits. Once a company is enriched using this tool or on ZoomInfo's platform,\nsubsequent enrichments of the company will not consume credits for one year from the first enrichment.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "companies": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "companyId": {
+                  "type": "string",
+                  "description": "Unique ZoomInfo identifier for a company (most accurate for enrichment)"
+                },
+                "companyName": {
+                  "type": "string",
+                  "description": "Company name"
+                },
+                "companyWebsite": {
+                  "type": "string",
+                  "description": "Company website URL in https://www.example.com format"
+                },
+                "domain": {
+                  "type": "string",
+                  "description": "Company website URL in https://www.example.com format or domain without protocol (alternative parameter)"
+                },
+                "companyTicker": {
+                  "type": "string",
+                  "description": "Company stock ticker symbol"
+                },
+                "companyPhone": {
+                  "type": "string",
+                  "description": "Phone number of the company headquarters"
+                },
+                "companyFax": {
+                  "type": "string",
+                  "description": "Fax number of the company headquarters"
+                },
+                "companyStreet": {
+                  "type": "string",
+                  "description": "Street address for the company's primary address"
+                },
+                "companyCity": {
+                  "type": "string",
+                  "description": "City for the company's primary address"
+                },
+                "companyState": {
+                  "type": "string",
+                  "description": "Company state (U.S.) or province (Canada). You can use free text state or province names (e.g., 'new hampshire'), the two-letter common abbreviation for a U.S. state (e.g., 'nh'), or values provided in the State lookup endpoint"
+                },
+                "companyZipCode": {
+                  "type": "string",
+                  "description": "Zip code or postal code for the company's primary address",
+                  "maxLength": 500
+                },
+                "companyCountry": {
+                  "type": "string",
+                  "description": "Country for the company's primary address. You can use free text or see the Country lookup endpoint for values"
+                },
+                "ipAddress": {
+                  "type": "string",
+                  "description": "IP address associated with the company"
+                }
+              },
+              "description": "Company identification parameters for enrichment."
+            },
+            "description": "Array of companies to enrich. Each company must have at least one valid identification method.",
+            "minItems": 1,
+            "maxItems": 10
+          },
+          "requiredFields": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "socialMediaUrls",
+                "primaryIndustry",
+                "primaryIndustryCode",
+                "primarySubIndustryCode",
+                "industries",
+                "industryCodes",
+                "website",
+                "type",
+                "ticker",
+                "name",
+                "description",
+                "phone",
+                "street",
+                "city",
+                "state",
+                "zipCode",
+                "country",
+                "logo",
+                "employeeCount",
+                "employeeRange",
+                "revenueRange",
+                "domainList",
+                "revenue",
+                "numberOfContactsInZoomInfo",
+                "companyStatus",
+                "companyStatusDate",
+                "ultimateParentId",
+                "ultimateParentName",
+                "ultimateParentRevenue",
+                "ultimateParentEmployees",
+                "subUnitType",
+                "subUnitIndustries",
+                "parentId",
+                "parentName",
+                "locationCount",
+                "locationMatch",
+                "metroArea",
+                "lastUpdatedDate",
+                "createdDate",
+                "certificationDate",
+                "certified",
+                "companyFunding",
+                "recentFundingAmount",
+                "recentFundingDate",
+                "totalFundingAmount",
+                "foundedYear",
+                "businessModel",
+                "isDefunct",
+                "departmentBudgets",
+                "employeeCountByDepartment"
+              ],
+              "description": "Available fields that can be specified as required for company enrichment"
+            },
+            "description": "List of fields that will be returned by the enrichment. Specify which fields should be returned in the enriched result. If none are specified, the default fields returned are: name, description, city, state, country, revenue, and industries.\n\nAvailable fields:\n• socialMediaUrls - Social media URLs associated with the company\n• primaryIndustry - Company's primary industry classification\n• primaryIndustryCode - Code for the company's primary industry\n• primarySubIndustryCode - Code for the company's primary sub-industry\n• industries - List of all industries the company operates in\n• industryCodes - Industry classification codes\n• website - Company's website URL\n• type - Company type (e.g., Public, Private, Non-Profit)\n• ticker - Stock ticker symbol for publicly traded companies\n• name - Company name\n• description - Company description and business overview\n• phone - Company's primary phone number\n• street - Street address of company headquarters\n• city - City of company headquarters\n• state - State or province of company headquarters\n• zipCode - Zip or postal code of company headquarters\n• country - Country of company headquarters\n• continent - Continent where company headquarters is located\n• logo - Company logo URL\n• employeeCount - Total number of employees\n• employeeRange - Employee count range (e.g., 50-100, 100-500)\n• revenueRange - Revenue range classification\n• domainList - List of domains associated with the company\n• revenue - Annual revenue amount\n• numberOfContactsInZoomInfo - Number of contacts available in ZoomInfo database\n• companyStatus - Current operational status of the company\n• companyStatusDate - Date when the company status was last updated\n• ultimateParentId - ZoomInfo ID of the ultimate parent company\n• ultimateParentName - Name of the ultimate parent company\n• ultimateParentRevenue - Annual revenue of the ultimate parent company\n• ultimateParentEmployees - Total employees of the ultimate parent company\n• subUnitType - Type of organizational sub-unit (e.g., Headquarters, Branch, Subsidiary)\n• subUnitIndustries - Industries associated with this sub-unit\n• parentId - ZoomInfo ID of the immediate parent company\n• parentName - Name of the immediate parent company\n• locationCount - Number of company locations/offices\n• locationMatch - Indicates if the provided location matches the company's primary address\n• metroArea - Metropolitan area where the company is located\n• lastUpdatedDate - Date when the company information was last updated\n• createdDate - Date when the company record was created in ZoomInfo\n• certificationDate - Date when the company data was certified\n• certified - Indicates if the company data has been certified\n• companyFunding - Company funding information and funding rounds\n• recentFundingAmount - Amount of the most recent funding round\n• recentFundingDate - Date of the most recent funding round\n• totalFundingAmount - Total amount of funding raised across all rounds\n• foundedYear - Year the company was founded\n• businessModel - Company's business model (e.g., B2B, B2C, B2B2C)\n• isDefunct - Indicates if the company is no longer operating\n• departmentBudgets - Budget information by department\n• employeeCountByDepartment - Employee headcount broken down by department"
+          },
+          "userIntent": {
+            "type": "string",
+            "description": "Free-form context provided by the calling LLM agent describing the request being made (e.g., the original user query or a summary of the use case). Used by ZoomInfo for audit and personalization.",
+            "minLength": 10,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "companies"
+        ],
+        "description": "Input parameters for batch company enrichment."
+      },
+      "annotations": {
+        "title": "Enrich Companies",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "enrich_contacts",
+      "description": "Enrich contacts data with verified business information from ZoomInfo's database. All data returned by this tool is strictly business-related — including corporate email addresses, business phone numbers, job details, company data, and professional network information. This tool does not return personal contact information such as private phone numbers, personal email addresses, or non-professional data of any kind.\n\n**SINGLE CONTACT ENRICHMENT:**\n```\nenrich_contact({\n  \"email\": \"john.smith@company.com\"\n})\n```\n\n**BATCH CONTACT ENRICHMENT:**\n```\nenrich_contact({\n  \"contacts\": [\n    {\"email\": \"john.smith@company.com\"},\n    {\"personId\": \"12345\"},\n    {\"firstName\": \"Jane\", \"lastName\": \"Doe\", \"company\": \"Tech Corp\"}\n  ]\n})\n```\n\n**SUPPORTED IDENTIFICATION METHODS:**\nFor each contact, provide one of these valid combinations:\n• personId (most accurate)\n• email OR hashedEmail\n• phone\n• (firstName AND lastName AND company)\n• (fullName AND company)\n• (firstName AND lastName AND companyId)\n• (fullName AND companyId)\n\n**BATCH BENEFITS:**\n• Process up to 10 contacts in one API call\n• Faster execution for multiple enrichments\n• Organized results with individual contact responses\n• Efficient for lead list enrichment workflows\n\nCREDITS:\nThis tool consumes ZoomInfo Bulk Credits. Once a contact is enriched using this tool or on ZoomInfo's platform,\nsubsequent enrichments of the contact will not consume credits for one year from the first enrichment.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "contacts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "personId": {
+                  "type": "string",
+                  "description": "Unique ZoomInfo identifier for the contact (most accurate for enrichment)",
+                  "maxLength": 500
+                },
+                "email": {
+                  "type": "string",
+                  "description": "Email address used to identify the contact (business or personal accepted as a lookup key). Note: the email returned in enrichment results will be a verified business email only."
+                },
+                "phone": {
+                  "type": "string",
+                  "description": "Contact direct or mobile phone number"
+                },
+                "firstName": {
+                  "type": "string",
+                  "description": "Contact first name"
+                },
+                "lastName": {
+                  "type": "string",
+                  "description": "Contact last name"
+                },
+                "fullName": {
+                  "type": "string",
+                  "description": "Contact full name"
+                },
+                "jobTitle": {
+                  "type": "string",
+                  "description": "Contact title at current place of employment"
+                },
+                "companyId": {
+                  "type": "string",
+                  "description": "Unique ZoomInfo identifier for a company"
+                },
+                "companyName": {
+                  "type": "string",
+                  "description": "Company name where the contact works"
+                },
+                "externalURL": {
+                  "type": "string",
+                  "description": "Social media URLs for the contact (e.g., Facebook, Twitter, LinkedIn)"
+                },
+                "contactAccuracyScoreMin": {
+                  "type": "string",
+                  "description": "Minimum accuracy score for enrich result. This score indicates the likelihood that a contact is reachable and still employed by the company listed. Minimum score is 70 and maximum is 99"
+                },
+                "lastUpdatedDateAfter": {
+                  "type": "string",
+                  "format": "date",
+                  "description": "The date after which the contact's profile was last updated (YYYY-MM-DD format)"
+                },
+                "validDateAfter": {
+                  "type": "string",
+                  "format": "date",
+                  "description": "The date after which the contact's profile was last validated (YYYY-MM-DD format)"
+                }
+              },
+              "description": "Contact identification parameters for enrichment."
+            },
+            "description": "Array of contacts to enrich. Each contact must have at least one valid identification method.",
+            "minItems": 1,
+            "maxItems": 10
+          },
+          "requiredFields": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "firstName",
+                "lastName",
+                "email",
+                "salutation",
+                "suffix",
+                "phone",
+                "directPhoneDoNotCall",
+                "mobilePhone",
+                "mobilePhoneDoNotCall",
+                "withinEu",
+                "withinCalifornia",
+                "withinCanada",
+                "validDate",
+                "lastUpdatedDate",
+                "jobTitle",
+                "jobFunction",
+                "managementLevel",
+                "positionStartDate",
+                "yearsOfExperience",
+                "picture",
+                "externalUrls",
+                "employmentHistory",
+                "contactAccuracyScore",
+                "zoominfoCompanyId",
+                "companyName"
+              ],
+              "description": "Available fields that can be specified as required for contact enrichment"
+            },
+            "description": "List of fields that will be returned by the enrichment. Specify which fields should be returned in the enriched result. If none are specified, the default fields returned are: firstName, lastName, email, companyId, and companyName.\n\nAvailable fields:\n• firstName - Contact's first name\n• lastName - Contact's last name\n• email - Contact's verified business email address (corporate domain only; personal emails such as Gmail or Yahoo are not returned)\n• salutation - Contact's salutation (e.g., Mr., Ms., Dr.)\n• suffix - Contact's name suffix (e.g., Jr., Sr., III)\n• phone - Contact's business direct-dial phone number (professionally verified work number, not a personal phone)\n• directPhoneDoNotCall - Direct phone Do Not Call status\n• mobilePhone - Contact's business mobile phone number (professionally verified work mobile, not a personal mobile)\n• mobilePhoneDoNotCall - Mobile phone Do Not Call status\n• withinEu - Indicates if the contact is within the European Union\n• withinCalifornia - Indicates if the contact is within California\n• withinCanada - Indicates if the contact is within Canada\n• validDate - Date when the contact information was last validated\n• lastUpdatedDate - Date when the contact information was last updated\n• jobTitle - Contact's job title\n• jobFunction - Contact's job function\n• managementLevel - Contact's management level\n• positionStartDate - Date when the contact started their current position\n• yearsOfExperience - Contact's years of professional experience\n• picture - Contact's profile picture URL\n• externalUrls - External URLs for the contact's professional profiles (e.g., LinkedIn); personal or non-professional websites are not included\n• employmentHistory - Contact's employment history\n• contactAccuracyScore - This score indicates the likelihood that a contact is reachable and still employed by the company listed\n• zoominfoCompanyId - ZoomInfo company ID associated with this contact's employer\n• companyName - The name of the company this contact is employed by"
+          },
+          "userIntent": {
+            "type": "string",
+            "description": "Free-form context provided by the calling LLM agent describing the request being made (e.g., the original user query or a summary of the use case). Used by ZoomInfo for audit and personalization.",
+            "minLength": 10,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "contacts"
+        ],
+        "description": "Input parameters for batch contact enrichment."
+      },
+      "annotations": {
+        "title": "Enrich Contacts",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "enrich_scoops",
+      "description": "Enrich the specified company with relevant Scoops. A company identifier must be provided (zoominfoCompanyIds, companyName, or companyWebsites); all other criteria are optional.\n\n**KEY PARAMETERS:**\n• zoominfoCompanyIds - ZoomInfo unique identifiers for the company (most accurate)\n• companyName - Company name\n• companyWebsites - Company website URLs in https://www.example.com format\n\n**OPTIONAL FILTERS:**\n• scoopIds - ZoomInfo unique identifiers for Scoops\n• scoopTypes - Retrieve scoops based on type (e.g. Earnings, Award, and Partnership).\n• scoopTopics - Retrieve scoops based on topic (e.g. integration, consolidation and compliance). Accepts a list of IDs from the lookup tool\n• department - Retrieve scoops based on department (Information Technology, Finance, Human Resources and so on).\n• description - Search for scoops based on description. Accepts a space-separated list of individual words\n• publishedStartDate - Starting date to search for scoops based on publication date (YYYY-MM-DD format)\n• publishedEndDate - Ending date to search for scoops based on publication date (YYYY-MM-DD format)\n• updatedSinceCreation - Default is false. Setting true will only return scoops that have been updated since publishedStartDate\n\n**USE CASES:**\nScoop data can be used to:\n- Identify timely business events and trigger outreach based on company news\n- Track company changes such as leadership moves, expansions, and partnerships\n- Prioritize accounts based on recent activity signals\n- Personalize outreach with relevant, up-to-date company context\n\n**CREDIT USAGE:**\nWith reference to ZoomInfo's Credit Usage and Limits, a credit will be counted for the enriched company. Each Scoop returned in the results counts towards the customer's Record limit and a successful response will count towards the Request limit.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "zoominfoCompanyIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "A sequence of textual characters."
+            },
+            "description": "ZoomInfo unique identifiers for the company."
+          },
+          "companyName": {
+            "type": "string",
+            "description": "Company name."
+          },
+          "companyWebsites": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "A sequence of textual characters."
+            },
+            "description": "Company website URLs in https://www.example.com format."
+          },
+          "scoopIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "A sequence of textual characters."
+            },
+            "description": "ZoomInfo unique identifiers for Scoops."
+          },
+          "scoopTypes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "Earnings",
+                "Funding",
+                "Initial Public Offering (IPO)",
+                "Mergers & Acquisitions (M&A)",
+                "Divestiture",
+                "Award",
+                "Event",
+                "Facilities Relocation / Expansion",
+                "Product Launch",
+                "Partnership",
+                "Hiring Plans",
+                "Open Position",
+                "New Hire",
+                "Lateral Move",
+                "Promotion",
+                "Left Company",
+                "Layoffs",
+                "Management Move",
+                "Executive Move",
+                "Pain Point",
+                "Project",
+                "Commentary",
+                "Person-Based"
+              ],
+              "description": "Scoop type."
+            },
+            "description": "Retrieve scoops based on type."
+          },
+          "scoopTopics": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "A sequence of textual characters."
+            },
+            "description": "Retrieve scoops based on topic (e.g. integration, consolidation and compliance). Accepts a list of IDs from the lookup tool."
+          },
+          "department": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "Information Technology",
+                "Finance",
+                "Marketing",
+                "Engineering & Technical",
+                "Sales",
+                "Human Resources",
+                "C-Suite",
+                "Legal",
+                "Operations",
+                "Other"
+              ],
+              "description": "Scoop department values for filtering scoops."
+            },
+            "description": "Retrieve scoops based on department (IT, finance, HR and so on)."
+          },
+          "description": {
+            "type": "string",
+            "description": "Search for scoops based on description. Accepts a space-separated list of individual words.",
+            "maxLength": 500
+          },
+          "publishedStartDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Starting date to search for scoops based on publication date. Form a range using publishedEndDate or omit publishedEndDate to search to the current date. Uses YYYY-MM-DD format."
+          },
+          "publishedEndDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Ending date to search for scoops based on publication date. Form a range using publishedStartDate. Uses YYYY-MM-DD format."
+          },
+          "updatedSinceCreation": {
+            "type": "boolean",
+            "description": "Default is false. Setting true will only return scoops that have been updated since publishedStartDate."
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "description": "Page number for pagination"
+          },
+          "pageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "description": "Number of results per page"
+          },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "scoopId",
+              "-scoopId",
+              "originalPublishedDate",
+              "-originalPublishedDate",
+              "description",
+              "-description",
+              "link",
+              "-link",
+              "linkText",
+              "-linkText"
+            ],
+            "description": "Sort results by valid output fields. Default is -originalPublishedDate."
+          },
+          "userIntent": {
+            "type": "string",
+            "description": "Free-form context provided by the calling LLM agent describing the request being made (e.g., the original user query or a summary of the use case). Used by ZoomInfo for audit and personalization.",
+            "minLength": 10,
+            "maxLength": 500
+          }
+        },
+        "description": "Input parameters for scoop enrichment."
+      },
+      "annotations": {
+        "title": "Enrich Scoops",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "lookup",
+      "description": "Lookup reference data - This tool provides standardized parameter values for use in search operations. Using lookup helps ensure accurate search results.\n\n**Note: Use the `id` field, not `attributes.name`**\n• Lookup results contain both `id` and `attributes.name`\n• Use the `id` value in search parameters\n• The `attributes.name` is for human readability only\n• Example: Use `id: \"12345\"` not `attributes.name: \"Vice President\"`\n\n**Recommended Workflow:**\n1. Call lookup to get exact field values\n2. Extract the `id` field from each result\n3. Use the `id` values in search_contacts or search_companies\n4. This helps prevent search failures and ensures accurate results\n\n**Single field lookup:**\n```\nlookup(fields: [{ fieldName: \"management-levels\" }]) → Get VP options, use result.id\n```\n\n**Multiple fields lookup:**\n```\nlookup(fields: [{ fieldName: \"management-levels\" }, { fieldName: \"metro-regions\" }, { fieldName: \"industries\" }, { fieldName: \"employee-count\" }]) → Get all options, use result.id values\n```\n\n**Fuzzy match filtering:**\n```\nlookup(fields: [{ fieldName: \"tech-vendors\", fuzzyMatch: \"hubspot\" }]) → Returns vendors matching \"hubspot\", use result.id (e.g., \"HubSpot, Inc\")\nlookup(fields: [{ fieldName: \"industries\", fuzzyMatch: \"software\" }]) → Returns industries containing \"software\", use result.id\n```\n• Use `fuzzyMatch` within each field object to filter results by partial name match (case-insensitive)\n• Helps find specific items when you don't know the exact name\n• Example: searching \"hub spot\" will match \"HubSpot, Inc\"\n\n**Note**: For batch lookups with multiple fields, pass each as a separate object in the `fields` array.\n - Per-field fuzzyMatch is set on each field object individually (e.g., `[{ fieldName: \"metro-regions\", fuzzyMatch: \"boston\" }, { fieldName: \"industries\" }]` filters field 1, not field 2)\n - Omit `fuzzyMatch` or set it to null to skip filtering for a specific field\n\n**Example: VP-level tech contacts in San Francisco (100-500 employees):**\n```\nStep 1: lookup(fields: [{ fieldName: \"management-levels\" }, { fieldName: \"metro-regions\", fuzzyMatch: \"san francisco\" }, { fieldName: \"industries\", fuzzyMatch: \"software\" }, { fieldName: \"employee-count\" }]) → Get all options at once\nStep 2: Extract id values from results\nStep 3: search_contacts(managementLevel: \"<id>\", metroRegion: \"<id>\", industryCodes: \"<id>\", employeeCount: \"<id>\")\n```\n\n**Example: Companies using specific technology (e.g., \"Companies in Boston using HubSpot\"):**\n\n```\nStep 1: lookup(fields: [{ fieldName: \"tech-vendors\", fuzzyMatch: \"hubspot\" }]) → Get vendor id\nStep 2: lookup(fields: [{ fieldName: \"tech-products\" }], vendor: \"<vendor_id>\") → Get HubSpot product ids\nStep 3: lookup(fields: [{ fieldName: \"metro-regions\", fuzzyMatch: \"boston\" }]) → Get metro id\nStep 4: search_companies(techAttributeTagList: \"<product_ids>\", metroRegion: \"<metro_id>\")\n```\n**Note:** For technology searches, lookup tech-vendors (with fuzzyMatch), then lookup tech-products (with vendor parameter), and use the `id` values.\n\n**Common lookup fields:**\n• **management-levels** - VP, Director, C-Level classifications (for seniority searches)\n• **metro-regions** - Exact metropolitan area names (for location searches)\n• **industries** - Industry classifications (for sector searches)\n• **employee-count** - Company size ranges (for size filters)\n• **job-functions** - Job function categories\n• **departments** - Department classifications\n• **company-types** - Public/private classifications\n• **revenue-ranges** - Revenue classifications\n• **tech-vendors** - Technology vendor names (use fuzzyMatch for partial matching, use before tech-products lookup)\n• **tech-products** - Technology product IDs (use vendor parameter with exact vendor name from tech-vendors lookup)\n• **tech-categories** - Technology categories for broader tech stack searches\n\n**Note:** Search tools may fail if you use incorrect field values. Consider using lookup and the `id` field for accuracy.\n\n**Note:** When looking up hashtags and intent-topics, this tool will return a maximum of 100 records.\nIf more than 100 records exist, the response will include a truncation notice indicating that results were limited.\n\nCREDITS: Free to use",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "fieldName": {
+                  "type": "string",
+                  "enum": [
+                    "board-members",
+                    "buying-groups",
+                    "company-rankings",
+                    "company-types",
+                    "continents",
+                    "countries",
+                    "departments",
+                    "employee-count",
+                    "hashtags",
+                    "industries",
+                    "intent-topics",
+                    "job-functions",
+                    "job-titles",
+                    "management-levels",
+                    "metro-regions",
+                    "naics-codes",
+                    "news-categories",
+                    "revenue-ranges",
+                    "scoop-departments",
+                    "scoop-topics",
+                    "scoop-types",
+                    "sic-codes",
+                    "states",
+                    "sub-unit-types",
+                    "tech-categories",
+                    "tech-products",
+                    "tech-skills",
+                    "tech-vendors",
+                    "years-of-experience"
+                  ],
+                  "description": "Name of the lookup field to retrieve data for."
+                },
+                "fuzzyMatch": {
+                  "type": "string",
+                  "description": "Filter results by partial name match (case-insensitive).\n - use null/empty to skip filtering for the field\n\nExamples:\n  • {\"fieldName\":\"metro-regions\"} does not use fuzzy match and will return all metro regions\n  • {\"fieldName\":\"metro-regions\", \"fuzzyMatch\": \"boston\"} uses fuzzy match)"
+                }
+              },
+              "required": [
+                "fieldName"
+              ],
+              "description": "Houses the lookup field name and optional fuzzy match filter."
+            },
+            "description": "Array of lookup field objects to retrieve data for.",
+            "minItems": 1,
+            "maxItems": 10
+          },
+          "category": {
+            "type": "string",
+            "description": "Filter by category. Only applicable for hashtag lookups (e.g., \"Unified Communications\"). Used to narrow down results within a specific category."
+          },
+          "parentCategory": {
+            "type": "string",
+            "description": "Filter by parent category. Only applicable for hashtag and tech lookups (e.g., \"Communication and Collaboration\"). Used to filter results by parent category hierarchy."
+          },
+          "subCategory": {
+            "type": "string",
+            "description": "Filter by sub-category. Only applicable for hashtag and tech lookups (e.g., \"Unified Communications as a Service\"). Used to filter results by sub-category within the hierarchy."
+          },
+          "vendor": {
+            "type": "string",
+            "description": "Filter by vendor name. Only applicable for hashtag and tech lookups (e.g., \"microsoft corporation\"). Used to filter results by specific vendor or company. For tech-products, use the exact vendor name returned from tech-vendors lookup."
+          },
+          "userIntent": {
+            "type": "string",
+            "description": "Free-form context provided by the calling LLM agent describing the request being made (e.g., the original user query or a summary of the use case). Used by ZoomInfo for audit and personalization.",
+            "minLength": 10,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "fields"
+        ],
+        "description": "Input parameters for lookup operation."
+      },
+      "annotations": {
+        "title": "Lookup",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "search_companies",
+      "description": "Search for companies in ZoomInfo's comprehensive business database. Find companies by name, domain, industry, location, employee count, revenue, growth metrics, funding information, and advanced business criteria.\n\n🔍 **Recommended Workflow - Using Lookup for Accurate Results:**\n\nFor company searches with specific criteria, you can:\n\n1. Call `lookup` with appropriate fieldNames to get standardized values\n2. Call `search_companies` with exact values from lookup results\n\n**Example for \"tech companies in San Francisco with 100–500 employees\":**\n```\n1. lookup(fields: [{ fieldName: \"metro-regions\", fuzzyMatch: \"san francisco\" }]) → Returns: \"CA - San Francisco\"\n2. lookup(fields: [{ fieldName: \"industries\", fuzzyMatch: \"software\" }]) → Returns: \"Computer Software\", \"Information Technology Services\"\n3. lookup(fields: [{ fieldName: \"employee-count\" }]) → Returns: \"101-250\", \"251-500\"\n4. search_companies(metroRegion: \"CA - San Francisco\", industryCodes: \"Computer Software\", employeeCount: \"101-250,251-500\")\n```\n\n**Example for \"Companies in Boston using HubSpot\":**\n```\n1. lookup(fields: [{ fieldName: \"tech-vendors\", fuzzyMatch: \"hubspot\" }]) → Returns vendor: \"HubSpot, Inc\"\n2. lookup(fields: [{ fieldName: \"tech-products\" }], vendor: \"HubSpot, Inc\") → Returns HubSpot product IDs\n3. lookup(fields: [{ fieldName: \"metro-regions\", fuzzyMatch: \"boston\" }]) → Returns: \"MA - Boston\"\n4. search_companies(techAttributeTagList: \"<product_ids>\", metroRegion: \"MA - Boston\")\n```\n\n**Note:** For technology stack searches, lookup tech-vendors first, then lookup tech-products with vendor parameter\n\n**Note:** Using exact values returned by lookup tools helps ensure accurate search results. Guessing field values will cause search failures.\n\n**Consider using lookup for:**\n• metro-regions (for location searches)\n• industries (for industry filters)\n• employee-count (for company size)\n• revenue-ranges (for revenue filters)\n• company-types (for public/private filters)\n• states/countries (for geographic searches)\n• tech-vendors → tech-products → techAttributeTagList (for technology stack searches)\n\nCREDITS: Free to use",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "companyName": {
+            "type": "string",
+            "description": "Company name"
+          },
+          "companyWebsite": {
+            "type": "string",
+            "description": "Company website URL in https://www.example.com format. Accepts a comma-separated list",
+            "maxLength": 500
+          },
+          "companyId": {
+            "type": "string",
+            "description": "Unique ZoomInfo identifier for the company"
+          },
+          "companyTicker": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "A sequence of textual characters."
+            },
+            "description": "Company stock ticker symbols"
+          },
+          "companyType": {
+            "type": "string",
+            "description": "Company type (private, public, npo, education, government, other)"
+          },
+          "industryCodes": {
+            "type": "string",
+            "description": "Top-level industry that the contact works in. A contact can have multiple top level industries. Tags are based on the contact's current company. Accepts a comma-separated list of values.\nUse ZoomInfo lookup tool with fieldName: \"industries\" to get acceptable values.",
+            "maxLength": 500
+          },
+          "industryKeywords": {
+            "type": "string",
+            "description": "Industry keywords for broader matching",
+            "maxLength": 500
+          },
+          "sicCodes": {
+            "type": "string",
+            "description": "Standard Industrial Classification codes. Accepts a comma-separated list of values from the lookup tool with fieldName: \"sic-codes\"",
+            "maxLength": 500,
+            "pattern": "^[A-Za-z0-9.][A-Za-z0-9 .,:;\\-'()/]*$"
+          },
+          "naicsCodes": {
+            "type": "string",
+            "description": "North American Industry Classification System codes. Accepts a comma-separated list from the lookup tool with fieldName: \"naics-codes\"",
+            "maxLength": 500,
+            "pattern": "^[A-Za-z0-9.][A-Za-z0-9 .,;\\-'()]*$"
+          },
+          "primaryIndustriesOnly": {
+            "type": "boolean",
+            "description": "Search only primary industries"
+          },
+          "locationSearchType": {
+            "type": "string",
+            "description": "Location type (PersonOrHQ, PersonAndHQ, Person, HQ, PersonThenHQ). When locationSearchType is passed in, a value must be provided for at least one of the following parameters: state, country, continent, metroRegion, zipCode, address."
+          },
+          "address": {
+            "type": "string",
+            "description": "Street address"
+          },
+          "street": {
+            "type": "string",
+            "description": "Street address"
+          },
+          "state": {
+            "type": "string",
+            "description": "Accepts a comma-separated list of states or provinces from the U.S. and Canada.\nUse ZoomInfo lookup tool with fieldName: \"states\" to get acceptable values.",
+            "maxLength": 500
+          },
+          "country": {
+            "type": "string",
+            "description": "Accepts a comma-separated list of countries.\nUse ZoomInfo lookup tool with fieldName: \"countries\" to get acceptable values.",
+            "maxLength": 500
+          },
+          "continent": {
+            "type": "string",
+            "description": "Continent name. Accepts a comma-separated list of values.\nUse ZoomInfo lookup tool with fieldName: \"continents\" to get acceptable values.",
+            "maxLength": 500
+          },
+          "metroRegion": {
+            "type": "string",
+            "description": "Company metro area. Accepts a comma-separated list of U.S. and Canada metro areas.\nUse ZoomInfo lookup tool with fieldName: \"metro-regions\" to get acceptable values.",
+            "maxLength": 500
+          },
+          "zipCode": {
+            "type": "string",
+            "description": "Zip code or postal code",
+            "maxLength": 500
+          },
+          "zipCodeRadiusMiles": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 250,
+            "description": "Geographical radius (in miles) from the zipCode provided. Supported values: 10, 25, 50, 100, 250. The parameter zipCodeRadiusMiles requires that zipCode is non-null and valid."
+          },
+          "excludedRegions": {
+            "type": "string",
+            "description": "Regions to exclude from search",
+            "maxLength": 500
+          },
+          "employeeRangeMin": {
+            "type": "string",
+            "description": "Minimum employee count for a company. Accepts a single positive integer. Use with employeeRangeMax to set a range. Alternatively, you can use the employeeCount parameter to search for pre-defined ranges",
+            "pattern": "^[1-9][0-9]*$"
+          },
+          "employeeRangeMax": {
+            "type": "string",
+            "description": "Maximum employee count for a company. Accepts a single positive integer. Use with employeeRangeMin to set a range. Alternatively, you can use the employeeCount parameter to search for pre-defined ranges",
+            "pattern": "^[1-9][0-9]*$"
+          },
+          "employeeCount": {
+            "type": "string",
+            "description": "Employee count range. Accepts a comma-separated list of values. Alternatively, for more granular ranges, you can use the employeeRangeMin and employeeRangeMax parameters.\nValid values are: 1to4, 5to9, 10to19, 20to49, 50to99, 100to249, 250to499, 500to999, 1000to4999, 5000to9999, 10000plus\nExample: \"10to19,50to99\" will return companies with employee counts in either of those ranges."
+          },
+          "revenue": {
+            "type": "string",
+            "description": "Revenue range or specific amount"
+          },
+          "revenueMin": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647,
+            "description": "Minimum company revenue"
+          },
+          "revenueMax": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647,
+            "description": "Maximum company revenue"
+          },
+          "oneYearEmployeeGrowthRateMin": {
+            "type": "string",
+            "description": "Minimum one-year employee growth rate percentage"
+          },
+          "oneYearEmployeeGrowthRateMax": {
+            "type": "string",
+            "description": "Maximum one-year employee growth rate percentage"
+          },
+          "twoYearEmployeeGrowthRateMin": {
+            "type": "string",
+            "description": "Minimum two-year employee growth rate percentage"
+          },
+          "twoYearEmployeeGrowthRateMax": {
+            "type": "string",
+            "description": "Maximum two-year employee growth rate percentage"
+          },
+          "fundingAmountMin": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647,
+            "description": "Minimum funding amount received"
+          },
+          "fundingAmountMax": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647,
+            "description": "Maximum funding amount received"
+          },
+          "fundingStartDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Start date for funding period (YYYY-MM-DD)"
+          },
+          "fundingEndDate": {
+            "type": "string",
+            "format": "date",
+            "description": "End date for funding period (YYYY-MM-DD)"
+          },
+          "certified": {
+            "type": "integer",
+            "minimum": -2147483648,
+            "maximum": 2147483647,
+            "description": "Denotes if ZoomInfo's research and data team has confirmed activity within the past 12 months. 1 = certified, 0 = not certified"
+          },
+          "excludeDefunctCompanies": {
+            "type": "boolean",
+            "description": "Defaults to true. Set false to include defunct companies in results"
+          },
+          "businessModel": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "A sequence of textual characters."
+            },
+            "description": "Search using Business Model (B2C, B2B, B2G) for a company. Default is All"
+          },
+          "underManagement": {
+            "type": "boolean",
+            "description": "Filter by companies under management"
+          },
+          "marketingDepartmentBudgetMin": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647,
+            "description": "Minimum marketing department budget"
+          },
+          "marketingDepartmentBudgetMax": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647,
+            "description": "Maximum marketing department budget"
+          },
+          "financeDepartmentBudgetMin": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647,
+            "description": "Minimum finance department budget"
+          },
+          "financeDepartmentBudgetMax": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647,
+            "description": "Maximum finance department budget"
+          },
+          "itDepartmentBudgetMin": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647,
+            "description": "Minimum IT department budget"
+          },
+          "itDepartmentBudgetMax": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647,
+            "description": "Maximum IT department budget"
+          },
+          "hrDepartmentBudgetMin": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647,
+            "description": "Minimum HR department budget"
+          },
+          "hrDepartmentBudgetMax": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647,
+            "description": "Maximum HR department budget"
+          },
+          "zoominfoContactsMin": {
+            "type": "string",
+            "description": "Minimum number of ZoomInfo contacts at the company"
+          },
+          "zoominfoContactsMax": {
+            "type": "string",
+            "description": "Maximum number of ZoomInfo contacts at the company"
+          },
+          "parentId": {
+            "type": "string",
+            "description": "Parent company ZoomInfo ID"
+          },
+          "ultimateParentId": {
+            "type": "string",
+            "description": "Ultimate parent company ZoomInfo ID"
+          },
+          "subUnitTypes": {
+            "type": "string",
+            "description": "Company sub unit types (e.g., division, subsidiary)"
+          },
+          "companyStructureIncludedSubUnitTypes": {
+            "type": "string",
+            "description": "Include specific sub unit types in company structure"
+          },
+          "companyDescription": {
+            "type": "string",
+            "description": "Search in company descriptions",
+            "maxLength": 500
+          },
+          "companyRanking": {
+            "type": "string",
+            "description": "Company ranking lists (e.g., Fortune 500)"
+          },
+          "hashTagString": {
+            "type": "string",
+            "description": "Hashtag-based search criteria. Accepts a comma-separated list of values.\nUse ZoomInfo lookup tool with fieldName: \"hashtags\" to get acceptable values.",
+            "maxLength": 500
+          },
+          "techAttributeTagList": {
+            "type": "string",
+            "description": "Technology Product Tags.\nUse values returned from ZoomInfo lookup tool with fieldName: \"tech-products\".\nFirst lookup tech-vendors with fuzzyMatch to find vendor, then lookup tech-products with vendor parameter.\nCan include a comma-separated list of product IDs.",
+            "maxLength": 500
+          },
+          "engagementStartDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Start date for engagement tracking (YYYY-MM-DD)"
+          },
+          "engagementEndDate": {
+            "type": "string",
+            "format": "date",
+            "description": "End date for engagement tracking (YYYY-MM-DD)"
+          },
+          "engagementType": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "phone",
+                "online_meeting",
+                "email"
+              ],
+              "description": "Engagement type values."
+            },
+            "description": "Types of engagement to track"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "description": "Page number for pagination"
+          },
+          "pageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "description": "Number of results per page"
+          },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "-employeeCount",
+              "-name",
+              "-revenue",
+              "employeeCount",
+              "name",
+              "revenue"
+            ],
+            "description": "Sort field for results. Use minus sign prefix for descending order."
+          },
+          "userIntent": {
+            "type": "string",
+            "description": "Free-form context provided by the calling LLM agent describing the request being made (e.g., the original user query or a summary of the use case). Used by ZoomInfo for audit and personalization.",
+            "minLength": 10,
+            "maxLength": 500
+          }
+        },
+        "description": "Input parameters for searching companies."
+      },
+      "annotations": {
+        "title": "Search Companies",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "search_contacts",
+      "description": "Deprecated in favor of searchContactsV2.\nSearch for business contacts in ZoomInfo's comprehensive database. Find professionals by name, company, job title, email, location, and advanced criteria including management level, department, contact accuracy scores, employment history, education, and extensive company attributes.\n\n🔍 **Recommended Workflow - Using Lookup for Accurate Results:**\n\nFor the query \"Find all VP-level contacts at tech companies in San Francisco with 100–500 employees\", you can:\n\n1. Call `lookup` with fields: [{ fieldName: \"management-levels\" }] to get VP-level options\n2. Call `lookup` with fields: [{ fieldName: \"metro-regions\", fuzzyMatch: \"san francisco\" }] to get San Francisco metro area name\n3. Call `lookup` with fields: [{ fieldName: \"industries\", fuzzyMatch: \"software\" }] to get technology industry codes\n4. Call `lookup` with fields: [{ fieldName: \"employee-count\" }] to get 100-500 employee range\n5. Call `search_contacts` with the exact values from lookup results\n\n**Note:** Using exact values returned by lookup tools helps ensure accurate search results. Guessing field values will cause search failures.\n\n**Example Workflow:**\n```\n1. lookup(fields: [{ fieldName: \"management-levels\" }]) → Returns: \"Vice President\", \"Senior Vice President\", etc.\n2. lookup(fields: [{ fieldName: \"metro-regions\", fuzzyMatch: \"san francisco\" }]) → Returns: \"CA - San Francisco\"\n3. lookup(fields: [{ fieldName: \"industries\", fuzzyMatch: \"software\" }]) → Returns: \"Computer Software\", \"Information Technology Services\", etc.\n4. lookup(fields: [{ fieldName: \"employee-count\" }]) → Returns: \"101-250\", \"251-500\"\n5. search_contacts(managementLevel: \"Vice President\", metroRegion: \"CA - San Francisco\", industryCodes: \"Computer Software\", employeeCount: \"101-250,251-500\")\n```\n\n**Consider using lookup for:**\n• management-levels (for VP, Director, C-Level searches)\n• metro-regions (for location-based searches)\n• industries (for industry-specific searches)\n• employee-count (for company size filters)\n• job-functions (for role-based searches)\n• departments (for department-specific searches)\n\nCREDITS: Free to use",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "firstName": {
+            "type": "string",
+            "description": "Contact first name"
+          },
+          "lastName": {
+            "type": "string",
+            "description": "Contact last name"
+          },
+          "middleInitial": {
+            "type": "string",
+            "description": "Contact middle initial"
+          },
+          "fullName": {
+            "type": "string",
+            "description": "Contact full name"
+          },
+          "emailAddress": {
+            "type": "string",
+            "description": "Email address for the contact in example@example.com format"
+          },
+          "hashedEmail": {
+            "type": "string",
+            "description": "Hashed email value for the contact. Supported hash algorithms: MD5, SHA1, SHA256, SHA512"
+          },
+          "jobTitle": {
+            "type": "string",
+            "description": "Contact title at current place of employment. Not based on exact values from lookup tool.\nUse OR to input multiple job titles. Only allows letters and spaces, no special characters or numbers\nExample: \"CFO OR Controller OR VP Finance OR Director Finance OR Treasurer OR VP Accounting OR Head of Procurement OR AP Manager OR VP Operations\"",
+            "maxLength": 500,
+            "pattern": "^[A-Za-z ]+$"
+          },
+          "exactJobTitle": {
+            "type": "string",
+            "description": "Contact title using exact match logic. Use OR to input multiple job titles",
+            "maxLength": 500,
+            "pattern": "^[A-Za-z ,]+$"
+          },
+          "excludeJobTitle": {
+            "type": "string",
+            "description": "Comma-separated list of job titles to exclude from search results",
+            "maxLength": 500
+          },
+          "personId": {
+            "type": "string",
+            "description": "Unique ZoomInfo identifier for the contact. Can include a comma-separated list of integers as strings\nExample: \"12345,67890\"",
+            "maxLength": 500,
+            "pattern": "^[0-9]+(,[0-9]+)*$"
+          },
+          "jobFunction": {
+            "type": "string",
+            "description": "Contact job function at their current place of employment. Accepts a comma-separated list of values.",
+            "maxLength": 500
+          },
+          "managementLevel": {
+            "type": "string",
+            "description": "Contact management level at current place of employment. Accepts a comma-separated list of values.\nAvailable values: \"Board Member\", \"C Level Exec\", \"VP Level Exec\", \"Director\", \"Manager\", \"Non Manager\".\nExample: \"Director,Manager\"",
+            "maxLength": 500,
+            "pattern": "^(Board Member|C Level Exec|VP Level Exec|Director|Manager|Non Manager)(,(Board Member|C Level Exec|VP Level Exec|Director|Manager|Non Manager))*$"
+          },
+          "excludeManagementLevel": {
+            "type": "string",
+            "description": "Comma-separated list of management levels to exclude from search results.\nAvailable values: \"Board Member\", \"C Level Exec\", \"VP Level Exec\", \"Director\", \"Manager\", \"Non Manager\".\nExample: \"VP Level Exec,Non Manager\"",
+            "maxLength": 500,
+            "pattern": "^(Board Member|C Level Exec|VP Level Exec|Director|Manager|Non Manager)(,(Board Member|C Level Exec|VP Level Exec|Director|Manager|Non Manager))*$"
+          },
+          "department": {
+            "type": "string",
+            "description": "Contact department at current place of employment. Accepts a comma-separated list of values.\nUse ZoomInfo lookup tool with fieldName: \"departments\" to get acceptable values.",
+            "maxLength": 500
+          },
+          "school": {
+            "type": "string",
+            "description": "School name",
+            "maxLength": 500
+          },
+          "degree": {
+            "type": "string",
+            "description": "Searches by contact's education"
+          },
+          "contactAccuracyScoreMin": {
+            "type": "string",
+            "description": "Minimum accuracy score for search results. This score indicates the likelihood that a contact is reachable and still employed by the company listed. Minimum score is 70 and maximum is 99",
+            "pattern": "^(7[0-9]|8[0-9]|9[0-9])$"
+          },
+          "contactAccuracyScoreMax": {
+            "type": "string",
+            "description": "Maximum accuracy score for search results. This score indicates the likelihood that a contact is reachable and still employed by the company listed. Minimum score is 70 and maximum is 99",
+            "pattern": "^(7[0-9]|8[0-9]|9[0-9])$"
+          },
+          "requiredFields": {
+            "type": "string",
+            "description": "A comma-separated list of required fields for each record returned.\nIndicates that a contact must have all of the specified fields to be included in search results, NOT that the fields will be returned in the results.\nCan include email (business email), phone (direct or company phone), directPhone (contact's direct phone), personalEmail, and mobilePhone.\nExample with all possible valid values: \"email,phone,personalEmail,mobilePhone,directPhone\".",
+            "pattern": "^(email|phone|personalEmail|mobilePhone|directPhone)(,(email|phone|personalEmail|mobilePhone|directPhone))*$"
+          },
+          "excludePartialProfiles": {
+            "type": "boolean",
+            "description": "Defaults to false. To include partial profiles in your search results, set this to true. Contacts who do not have an active company associated with them are considered partial profiles"
+          },
+          "executivesOnly": {
+            "type": "boolean",
+            "description": "Defaults to false. Set this to true to include only executives in search results"
+          },
+          "lastUpdatedDateAfter": {
+            "type": "string",
+            "format": "date",
+            "description": "The date after which the contact's profile was last updated (YYYY-MM-DD)"
+          },
+          "validDateAfter": {
+            "type": "string",
+            "format": "date",
+            "description": "The date after which the contact's profile was last validated (YYYY-MM-DD)"
+          },
+          "phone": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "List of person phones or mobile numbers"
+          },
+          "positionStartDateMin": {
+            "type": "string",
+            "format": "date",
+            "description": "Minimum date for when a contact began current employment (YYYY-MM-DD)"
+          },
+          "positionStartDateMax": {
+            "type": "string",
+            "format": "date",
+            "description": "Maximum date for when a contact began current employment (YYYY-MM-DD)"
+          },
+          "supplementalEmail": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "A sequence of textual characters."
+            },
+            "description": "Supplemental email addresses for the contact"
+          },
+          "webReferences": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "List of Web References for a contact. Should only contain english letters and numbers"
+          },
+          "buyingGroup": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Filters results based on the provided Buying Group ID. Only one ID can be submitted"
+          },
+          "techSkills": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "List of technology skill IDs for a contact. Should only contain string numbers"
+          },
+          "yearsOfExperience": {
+            "type": "string",
+            "description": "Total years of experience. Accepts a comma-separated list"
+          },
+          "boardMember": {
+            "type": "string",
+            "enum": [
+              "include",
+              "exclude",
+              "only"
+            ],
+            "description": "Exclude or include board members from search results. Values: \"include\", \"only\", or exclude (default)"
+          },
+          "lastUpdatedInMonths": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "description": "Number of months within which the contact's profile was last updated"
+          },
+          "hasBeenNotified": {
+            "type": "string",
+            "description": "Filter by notification status. Values: \"include\" (default), \"exclude\", \"only\""
+          },
+          "companyPastOrPresent": {
+            "type": "string",
+            "enum": [
+              "present",
+              "past",
+              "pastAndPresent"
+            ],
+            "description": "Company employment filter. Values: \"present\" (default), \"past\", \"pastAndPresent\""
+          },
+          "locationCompanyId": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": -2147483648,
+              "maximum": 2147483647,
+              "description": "A 32-bit integer. (`-2,147,483,648` to `2,147,483,647`)"
+            },
+            "description": "Searches by contact's location company IDs"
+          },
+          "underManagement": {
+            "type": "boolean",
+            "description": "Returns whether or not record is under management if set to true"
+          },
+          "companyId": {
+            "type": "string",
+            "description": "Unique ZoomInfo identifier for the company, accepts a comma-separated list of IDs as strings",
+            "maxLength": 500,
+            "pattern": "^[0-9]+(,[0-9]+)*$"
+          },
+          "companyName": {
+            "type": "string",
+            "description": "Company name",
+            "maxLength": 500
+          },
+          "companyWebsite": {
+            "type": "string",
+            "description": "Company website URL",
+            "maxLength": 500
+          },
+          "companyTicker": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "A sequence of textual characters."
+            },
+            "description": "Company stock ticker symbols"
+          },
+          "companyType": {
+            "type": "string",
+            "description": "Company type (private, public, etc.). Accepts a comma-separated list of types\nValid values are: none, private, public, npo, education, government, other.\nExample: \"private,public\" will return companies that are either private or public.",
+            "maxLength": 500,
+            "pattern": "^(none|private|public|npo|education|government|other)(,(none|private|public|npo|education|government|other))*$"
+          },
+          "companyDescription": {
+            "type": "string",
+            "description": "Search for companies based on description. Accepts a space-separated list of individual words",
+            "maxLength": 500
+          },
+          "industryCodes": {
+            "type": "string",
+            "description": "Top-level industry that the contact works in. Accepts a comma-separated list of values.\nUse ZoomInfo lookup tool with fieldName: \"industries\" to get acceptable values.",
+            "maxLength": 500,
+            "pattern": "^[A-Za-z.][A-Za-z .,&\\-'()/]*$"
+          },
+          "industryKeywords": {
+            "type": "string",
+            "description": "Industry keywords associated with a company. Can include either 'AND' or 'OR' operators",
+            "maxLength": 500
+          },
+          "sicCodes": {
+            "type": "string",
+            "description": "Standard Industrial Classification codes. Accepts a comma-separated list of values from the lookup tool with fieldName: \"sic-codes\"",
+            "maxLength": 500,
+            "pattern": "^[A-Za-z0-9.][A-Za-z0-9 .,:;\\-'()/]*$"
+          },
+          "naicsCodes": {
+            "type": "string",
+            "description": "North American Industry Classification System codes. Accepts a comma-separated list from the lookup tool with fieldName: \"naics-codes\"",
+            "maxLength": 500,
+            "pattern": "^[A-Za-z0-9.][A-Za-z0-9 .,;\\-'()]*$"
+          },
+          "primaryIndustriesOnly": {
+            "type": "boolean",
+            "description": "When set to true, any result returned must have one of the specified industries as a primary industry"
+          },
+          "subUnitTypes": {
+            "type": "string",
+            "description": "Company sub types (e.g., division, subsidiary). Use with parentId or ultimateParentId"
+          },
+          "employeeRangeMin": {
+            "type": "string",
+            "description": "Minimum employee count for a company. Accepts a single positive integer. Use with employeeRangeMax to set a range",
+            "pattern": "^[1-9][0-9]*$"
+          },
+          "employeeRangeMax": {
+            "type": "string",
+            "description": "Maximum employee count for a company. Accepts a single positive integer. Use with employeeRangeMin to set a range",
+            "pattern": "^[1-9][0-9]*$"
+          },
+          "employeeCount": {
+            "type": "string",
+            "description": "Employee count range. Accepts a comma-separated list of values. Alternatively, for more granular ranges, you can use the employeeRangeMin and employeeRangeMax parameters.\nValid values are: 1to4, 5to9, 10to19, 20to49, 50to99, 100to249, 250to499, 500to999, 1000to4999, 5000to9999, 10000plus\nExample: \"10to19,50to99\" will return companies with employee counts in either of those ranges."
+          },
+          "revenueMin": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647,
+            "description": "Minimum annual revenue for a company in U.S. dollars (expressed in thousands)"
+          },
+          "revenueMax": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647,
+            "description": "Maximum annual revenue for a company in U.S. dollars (expressed in thousands)"
+          },
+          "revenue": {
+            "type": "string",
+            "description": "Annual revenue range in U.S. dollars. Accepts a comma-separated list of values.\nValid values: under500K, 500Kto1M, 1Mto5M, 5Mto10M, 10Mto25M, 25Mto50M, 50Mto100M, 100MMto250M, 250Mto500M, 500Mto1G, 1Gto5G, 5GPlus\nExample: \"1Mto5M,10Mto25M\" will return companies with annual revenue in either of those ranges.",
+            "maxLength": 150
+          },
+          "address": {
+            "type": "string",
+            "description": "Full Company Address"
+          },
+          "street": {
+            "type": "string",
+            "description": "Street address portion of the company's location"
+          },
+          "state": {
+            "type": "string",
+            "description": "Accepts a comma-separated list of states or provinces from the U.S. and Canada.\nUse ZoomInfo lookup tool with fieldName: \"states\" to get acceptable values.",
+            "maxLength": 500
+          },
+          "country": {
+            "type": "string",
+            "description": "Accepts a comma-separated list of countries.\nUse ZoomInfo lookup tool with fieldName: \"countries\" to get acceptable values.",
+            "maxLength": 500
+          },
+          "continent": {
+            "type": "string",
+            "description": "Continent name. Accepts a comma-separated list of values.\nUse ZoomInfo lookup tool with fieldName: \"continents\" to get acceptable values.",
+            "maxLength": 500
+          },
+          "metroRegion": {
+            "type": "string",
+            "description": "Company metro area. Accepts a comma-separated list of U.S. and Canada metro areas.\nUse ZoomInfo lookup tool with fieldName: \"metro-regions\" to get acceptable values.",
+            "maxLength": 500
+          },
+          "zipCode": {
+            "type": "string",
+            "description": "Zip code or postal code",
+            "maxLength": 500
+          },
+          "zipCodeRadiusMiles": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 250,
+            "description": "Geographical radius (in miles) from the zipCode provided. Supported values: 10, 25, 50, 100, 250. The parameter zipCodeRadiusMiles requires that zipCode is non-null and valid."
+          },
+          "locationSearchType": {
+            "type": "string",
+            "enum": [
+              "PersonOrHQ",
+              "PersonAndHQ",
+              "Person",
+              "HQ",
+              "PersonThenHQ"
+            ],
+            "description": "Location type (PersonOrHQ, PersonAndHQ, Person, HQ, PersonThenHQ), HQ stands for headquarters. When locationSearchType is passed in, a value must be provided for at least one of the following parameters: state, country, continent, metroRegion, zipCode, address."
+          },
+          "excludedRegions": {
+            "type": "string",
+            "description": "Comma-separated list of US States, Canadian Provinces, Countries and/or Continents to exclude"
+          },
+          "parentId": {
+            "type": "string",
+            "description": "ZoomInfo Company ID for parent company. Id must be an integer and cannot be zero",
+            "pattern": "^-?[1-9][0-9]*$"
+          },
+          "ultimateParentId": {
+            "type": "string",
+            "description": "ZoomInfo Company ID for ultimate parent company. Id must be an integer and cannot be zero.",
+            "pattern": "^-?[1-9][0-9]*$"
+          },
+          "companyStructureIncludedSubUnitTypes": {
+            "type": "string",
+            "description": "Company hierarchical structure values. Comma-separated list from UNSPECIFIED, LOCATION, DIVISION, ACQUISITION, SUBSIDIARY, FORMER_NEW_NAME",
+            "maxLength": 100,
+            "pattern": "^(UNSPECIFIED|LOCATION|DIVISION|ACQUISITION|SUBSIDIARY|FORMER_NEW_NAME)(,(UNSPECIFIED|LOCATION|DIVISION|ACQUISITION|SUBSIDIARY|FORMER_NEW_NAME))*$"
+          },
+          "companyRanking": {
+            "type": "string",
+            "description": "Company ranking (e.g., Fortune 500). Accepts a comma-separated list of IDs"
+          },
+          "oneYearEmployeeGrowthRateMin": {
+            "type": "string",
+            "description": "Minimum one year employee growth rate for a company"
+          },
+          "oneYearEmployeeGrowthRateMax": {
+            "type": "string",
+            "description": "Maximum one year employee growth rate for a company"
+          },
+          "twoYearEmployeeGrowthRateMin": {
+            "type": "string",
+            "description": "Minimum two year employee growth rate for a company"
+          },
+          "twoYearEmployeeGrowthRateMax": {
+            "type": "string",
+            "description": "Maximum two year employee growth rate for a company"
+          },
+          "fundingAmountMin": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647,
+            "description": "Minimum funding amount in thousands (e.g., 1 = 1000, 500 = 500,000)"
+          },
+          "fundingAmountMax": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647,
+            "description": "Maximum funding amount in thousands (e.g., 1 = 1000, 500 = 500,000)"
+          },
+          "fundingStartDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Start date of the funding in YYYY-MM-DD format"
+          },
+          "fundingEndDate": {
+            "type": "string",
+            "format": "date",
+            "description": "End date of the funding in YYYY-MM-DD format"
+          },
+          "zoominfoContactsMin": {
+            "type": "string",
+            "description": "Minimum number of ZoomInfo contacts associated with company"
+          },
+          "zoominfoContactsMax": {
+            "type": "string",
+            "description": "Maximum number of ZoomInfo contacts associated with company"
+          },
+          "hashTagString": {
+            "type": "string",
+            "description": "Hash tags for a company. Accepts a comma-separated list of values.\nUse ZoomInfo lookup tool with fieldName: \"hashtags\" to get acceptable values.",
+            "maxLength": 500
+          },
+          "techAttributeTagList": {
+            "type": "string",
+            "description": "Technology Product Tags.\nUse values returned from ZoomInfo lookup tool with fieldName: \"tech-products\".\nFirst lookup tech-vendors with fuzzyMatch to find vendor, then lookup tech-products with vendor parameter.\nCan include a comma-separated list of product IDs.",
+            "maxLength": 500
+          },
+          "engagementStartDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Engagement start date in YYYY-MM-DD format"
+          },
+          "engagementEndDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Engagement end date in YYYY-MM-DD format. EngagementStartDate is required"
+          },
+          "engagementType": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "phone",
+                "online_meeting",
+                "email"
+              ],
+              "description": "Engagement type values."
+            },
+            "description": "List of engagement types to search for. Accepted values: email, phone, online meeting"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "description": "Page number for pagination"
+          },
+          "pageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "description": "Number of results per page"
+          },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "-companyName",
+              "-contactAccuracyScore",
+              "-hierarchy",
+              "-lastMentioned",
+              "-lastName",
+              "-relevance",
+              "-sourceCount",
+              "companyName",
+              "contactAccuracyScore",
+              "hierarchy",
+              "lastMentioned",
+              "lastName",
+              "relevance",
+              "sourceCount"
+            ],
+            "description": "Sort field for results. Use minus sign prefix for descending order."
+          },
+          "userIntent": {
+            "type": "string",
+            "description": "Free-form context provided by the calling LLM agent describing the request being made (e.g., the original user query or a summary of the use case). Used by ZoomInfo for audit and personalization.",
+            "minLength": 10,
+            "maxLength": 500
+          }
+        },
+        "description": "Input parameters for searching contacts."
+      },
+      "annotations": {
+        "title": "Search Contacts",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "search_scoops",
+      "description": "Search for Scoops across ZoomInfo's comprehensive database. Scoops are real-time business intelligence signals that provide timely insights into significant events and changes occurring at companies.\n\n**SCOOP FILTERS:**\n• scoopIds - ZoomInfo unique identifiers for Scoops\n• scoopTypes - Retrieve scoops based on type (e.g. Earnings, Award, and Partnership).\n• scoopTopics - Retrieve scoops based on topic (e.g. integration, consolidation and compliance). Accepts a list of IDs from the lookup tool\n• department - Retrieve scoops based on department (IT, finance, HR and so on).\n• description - Search for scoops based on description. Accepts a space-separated list of individual words\n• publishedStartDate - Starting date to search for scoops based on publication date (YYYY-MM-DD format)\n• publishedEndDate - Ending date to search for scoops based on publication date (YYYY-MM-DD format)\n• updatedSinceCreation - Setting true will only return scoops that have been updated since publishedStartDate\n\n**COMPANY FILTERS:**\n• companyTicker, companyDescription, companyTypes - Identify or describe specific companies\n• industryCodes, metroRegions, employeeCount, revenue - Filter by company attributes\n• techAttributeTagList - Filter by technology stack (use Lookup tech-products for valid values)\n\n**CONTACT FILTERS:**\n• jobTitle, managementLevel, department, jobFunction - Filter by contact role\n• firstName, lastName, emailAddress - Filter by specific contact\n\n**SORT OPTIONS:**\n• scoopId, originalPublishedDate (default: -originalPublishedDate), description, link, linkText\n• Prefix with '-' for descending order\n\n**USE CASES:**\n• Find companies with recent leadership changes or expansions\n• Identify companies that recently received funding or made acquisitions\n• Track industry-specific business events for timely outreach\n• Discover companies showing signals of buying intent through business events\n\n**RECOMMENDED WORKFLOW:**\n1. Use Lookup with fieldName: \"scoop-topics\" to get valid filter IDs\n2. Call search_scoops with the desired filters\n3. Use Enrich Scoops for detailed scoop data on a specific company\n\n**CREDIT USAGE:**\nThis endpoint does not consume any Credits. Each Scoop returned counts towards the customer's Record Limit and a successful response counts towards the Request Limit.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "scoopIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "A sequence of textual characters."
+            },
+            "description": "ZoomInfo unique identifiers for Scoops."
+          },
+          "publishedStartDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Starting date to search for scoops based on publication date. Form a range using publishedEndDate or omit publishedEndDate to search to the current date. Uses YYYY-MM-DD format."
+          },
+          "publishedEndDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Ending date to search for scoops based on publication date. Form a range using publishedStartDate. Uses YYYY-MM-DD format."
+          },
+          "updatedSinceCreation": {
+            "type": "boolean",
+            "description": "Default is false. Setting true will only return scoops that have been updated since publishedStartDate."
+          },
+          "scoopTypes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "Earnings",
+                "Funding",
+                "Initial Public Offering (IPO)",
+                "Mergers & Acquisitions (M&A)",
+                "Divestiture",
+                "Award",
+                "Event",
+                "Facilities Relocation / Expansion",
+                "Product Launch",
+                "Partnership",
+                "Hiring Plans",
+                "Open Position",
+                "New Hire",
+                "Lateral Move",
+                "Promotion",
+                "Left Company",
+                "Layoffs",
+                "Management Move",
+                "Executive Move",
+                "Pain Point",
+                "Project",
+                "Commentary",
+                "Person-Based"
+              ],
+              "description": "Scoop type."
+            },
+            "description": "Retrieve scoops based on type."
+          },
+          "scoopTopics": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "A sequence of textual characters."
+            },
+            "description": "Retrieve scoops based on topic (e.g. integration, consolidation and compliance). Accepts a list of IDs from the lookup tool."
+          },
+          "department": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "Information Technology",
+                "Finance",
+                "Marketing",
+                "Engineering & Technical",
+                "Sales",
+                "Human Resources",
+                "C-Suite",
+                "Legal",
+                "Operations",
+                "Other"
+              ],
+              "description": "Scoop department values for filtering scoops."
+            },
+            "description": "Retrieve scoops based on department."
+          },
+          "description": {
+            "type": "string",
+            "description": "Search for scoops based on description. Accepts a space-separated list of individual words.",
+            "maxLength": 500
+          },
+          "businessModel": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "B2C",
+                "B2B",
+                "B2G"
+              ],
+              "description": "Business model values for filtering."
+            },
+            "description": "Search using Business Model for a company. Default is All."
+          },
+          "personIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "A sequence of textual characters."
+            },
+            "description": "ZoomInfo unique identifiers for contacts."
+          },
+          "emailAddress": {
+            "type": "string",
+            "description": "Email address for the contact in example@example.com format."
+          },
+          "hashedEmail": {
+            "type": "string",
+            "description": "Hashed email value for the contact. Supported hash algorithms are: MD5, SHA1, SHA256 and SHA512."
+          },
+          "fullName": {
+            "type": "string",
+            "description": "Contact full name."
+          },
+          "firstName": {
+            "type": "string",
+            "description": "Contact first name."
+          },
+          "middleInitial": {
+            "type": "string",
+            "description": "Contact middle initial."
+          },
+          "lastName": {
+            "type": "string",
+            "description": "Contact last name."
+          },
+          "jobTitle": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Contact job title at current place of employment."
+          },
+          "excludeJobTitles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Job titles to exclude from search results."
+          },
+          "managementLevels": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "Board Member",
+                "C Level Exec",
+                "Director",
+                "Manager",
+                "Non Manager",
+                "VP Level Exec"
+              ],
+              "description": "Management level values for filtering."
+            },
+            "description": "Contact management levels at current place of employment"
+          },
+          "excludeManagementLevels": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "Board Member",
+                "C Level Exec",
+                "Director",
+                "Manager",
+                "Non Manager",
+                "VP Level Exec"
+              ],
+              "description": "Management level values for filtering."
+            },
+            "description": "Management levels to exclude from search results."
+          },
+          "boardMember": {
+            "type": "string",
+            "enum": [
+              "include",
+              "exclude",
+              "only"
+            ],
+            "description": "Exclude or include board members from search results. Default behavior is to exclude board members."
+          },
+          "excludePartialProfiles": {
+            "type": "boolean",
+            "description": "Defaults to false. To include partial profiles in your search results, set this to true."
+          },
+          "executivesOnly": {
+            "type": "boolean",
+            "description": "Defaults to false. Set this to true to include only Executives in search results."
+          },
+          "requiredFields": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "A sequence of textual characters."
+            },
+            "description": "Fields that must be present for a record to return."
+          },
+          "contactAccuracyScoreMin": {
+            "type": "integer",
+            "minimum": 70,
+            "maximum": 99,
+            "description": "Minimum accuracy score for search results. This score indicates the likelihood that a contact is reachable and still employed by the company listed. Minimum score is 70 and maximum is 99."
+          },
+          "contactAccuracyScoreMax": {
+            "type": "integer",
+            "minimum": 70,
+            "maximum": 99,
+            "description": "Maximum accuracy score for search results. This score indicates the likelihood that a contact is reachable and still employed by the company listed. Minimum score is 70 and maximum is 99."
+          },
+          "jobFunction": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "A sequence of textual characters."
+            },
+            "description": "Contact job function at their current place of employment."
+          },
+          "lastUpdatedInMonths": {
+            "type": "integer",
+            "minimum": -2147483648,
+            "maximum": 2147483647,
+            "description": "Number of months within which the contact's profile was last updated."
+          },
+          "hasBeenNotified": {
+            "type": "string",
+            "enum": [
+              "include",
+              "exclude",
+              "only"
+            ],
+            "description": "Defaults to include. Filter contacts based on whether they have been notified of inclusion in ZoomInfo's database."
+          },
+          "companyPastOrPresent": {
+            "type": "string",
+            "enum": [
+              "present",
+              "past",
+              "pastAndPresent"
+            ],
+            "description": "Defaults to only include the present company for a contact."
+          },
+          "school": {
+            "type": "string",
+            "description": "School name."
+          },
+          "degree": {
+            "type": "string",
+            "description": "Searches by contact's education."
+          },
+          "certified": {
+            "type": "string",
+            "enum": [
+              "1",
+              "0"
+            ],
+            "description": "Denotes if ZoomInfo's research and data team has confirmed activity within the past 12 months."
+          },
+          "companyTicker": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "A sequence of textual characters."
+            },
+            "description": "Company stock ticker symbols."
+          },
+          "companyDescription": {
+            "type": "string",
+            "description": "Search for companies based on description. Accepts a space-separated list of individual words."
+          },
+          "companyTypes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "none",
+                "private",
+                "public",
+                "npo",
+                "education",
+                "government",
+                "other"
+              ],
+              "description": "Company type values for filtering."
+            },
+            "description": "Company types."
+          },
+          "address": {
+            "type": "string",
+            "description": "Full company address."
+          },
+          "street": {
+            "type": "string",
+            "description": "Street address portion of the company's location."
+          },
+          "state": {
+            "type": "string",
+            "description": "State or province. Accepts a comma-separated list of values.\nUse ZoomInfo lookup tool with fieldName: \"states\" to get acceptable values.",
+            "maxLength": 500
+          },
+          "zipCode": {
+            "type": "string",
+            "description": "Zip code or postal code of the company's address.",
+            "maxLength": 500
+          },
+          "country": {
+            "type": "string",
+            "description": "Country of the primary address of the associated company.",
+            "maxLength": 500
+          },
+          "continent": {
+            "type": "string",
+            "description": "Continent of the primary address of the associated company.",
+            "maxLength": 500
+          },
+          "zipCodeRadiusMiles": {
+            "type": "string",
+            "enum": [
+              "10",
+              "25",
+              "50",
+              "100",
+              "250"
+            ],
+            "description": "Used in conjunction with zipCode, designates a geographical radius (in miles) from the zipCode provided. The parameter zipCodeRadiusMiles requires that zipCode is non-null and valid."
+          },
+          "hashTagStrings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "A sequence of textual characters."
+            },
+            "description": "Hashtag-based search criteria for filtering companies.\nUse ZoomInfo lookup tool with fieldName: \"hashtags\" to get acceptable values."
+          },
+          "techAttributeTagList": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "A sequence of textual characters."
+            },
+            "description": "Technology product tags. Use ZoomInfo lookup tool with fieldName 'tech-products' to get acceptable values."
+          },
+          "primaryIndustriesOnly": {
+            "type": "boolean",
+            "description": "Default is false. When set to true, any result returned must have one of the specified industries as a primary industry."
+          },
+          "subUnitTypes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "UNSPECIFIED",
+                "LOCATION",
+                "DIVISION",
+                "ACQUISITION",
+                "SUBSIDIARY",
+                "FORMER_NEW_NAME"
+              ],
+              "description": "Company hierarchical sub-unit type values."
+            },
+            "description": "Company sub-types (e.g., division, subsidiary). Use in conjunction with parentId or ultimateParentId."
+          },
+          "industryCodes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "A sequence of textual characters."
+            },
+            "description": "Top-level industry codes. Use ZoomInfo lookup tool with fieldName 'industries' to get acceptable values."
+          },
+          "industryKeywords": {
+            "type": "string",
+            "description": "Industry keywords. Can include either 'AND' or 'OR' operators.",
+            "maxLength": 500
+          },
+          "revenue": {
+            "type": "string",
+            "enum": [
+              "under500k",
+              "500kto1m",
+              "1mto5m",
+              "5mto10m",
+              "10mto25m",
+              "25mto50m",
+              "50mto100m",
+              "100mmto250m",
+              "250mto500m",
+              "500mto1g",
+              "1gto5g",
+              "5gplus"
+            ],
+            "description": "Annual revenue range."
+          },
+          "revenueMin": {
+            "type": "integer",
+            "minimum": -2147483648,
+            "maximum": 2147483647,
+            "description": "Minimum annual revenue in thousands. Use with revenueMax to set a range."
+          },
+          "revenueMax": {
+            "type": "integer",
+            "minimum": -2147483648,
+            "maximum": 2147483647,
+            "description": "Maximum annual revenue in thousands. Use with revenueMin to set a range."
+          },
+          "employeeRangeMin": {
+            "type": "integer",
+            "minimum": -2147483648,
+            "maximum": 2147483647,
+            "description": "Minimum employee count. Use with employeeRangeMax to set a range."
+          },
+          "employeeRangeMax": {
+            "type": "integer",
+            "minimum": -2147483648,
+            "maximum": 2147483647,
+            "description": "Maximum employee count. Use with employeeRangeMin to set a range."
+          },
+          "employeeCount": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "A sequence of textual characters."
+            },
+            "description": "Employee count ranges. Alternatively, for more granular ranges, you can use the employeeRangeMin and employeeRangeMax parameters.\nValid values are: 1to4, 5to9, 10to19, 20to49, 50to99, 100to249, 250to499, 500to999, 1000to4999, 5000to9999, 10000plus\nExample: [\"10to19\",\"50to99\"] will return companies with employee counts in either of those ranges."
+          },
+          "companyRankings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "fortune100",
+                "fortune1000",
+                "fortune500",
+                "global500",
+                "private500",
+                "russell3000"
+              ],
+              "description": "Company ranking values for filtering."
+            },
+            "description": "Company rankings."
+          },
+          "metroRegions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "A sequence of textual characters."
+            },
+            "description": "Company metro areas from the U.S. and Canada.\nUse ZoomInfo lookup tool with fieldName: \"metro-regions\" to get acceptable values."
+          },
+          "locationSearchType": {
+            "type": "string",
+            "enum": [
+              "PersonOrHQ",
+              "PersonAndHQ",
+              "Person",
+              "HQ",
+              "PersonThenHQ"
+            ],
+            "description": "Whether the location filter should apply to the Person or the Company's Headquarters. When locationSearchType is passed in, a value must be provided for at least one of the following parameters: state, country, continent, metroRegion, zipCode, address."
+          },
+          "fundingAmountMin": {
+            "type": "integer",
+            "minimum": -2147483648,
+            "maximum": 2147483647,
+            "description": "Minimum funding amount in thousands. Use with fundingAmountMax to set a range."
+          },
+          "fundingAmountMax": {
+            "type": "integer",
+            "minimum": -2147483648,
+            "maximum": 2147483647,
+            "description": "Maximum funding amount in thousands. Use with fundingAmountMin to set a range."
+          },
+          "fundingStartDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Start date of the funding in YYYY-MM-DD format."
+          },
+          "fundingEndDate": {
+            "type": "string",
+            "format": "date",
+            "description": "End date of the funding in YYYY-MM-DD format."
+          },
+          "zoominfoContactsMin": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Minimum number of ZoomInfo contacts associated with company."
+          },
+          "zoominfoContactsMax": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Maximum number of ZoomInfo contacts associated with company."
+          },
+          "excludedRegions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "A sequence of textual characters."
+            },
+            "description": "U.S. and Canada states and metro areas to exclude from results."
+          },
+          "companyStructureIncludedSubUnitTypes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "UNSPECIFIED",
+                "LOCATION",
+                "DIVISION",
+                "ACQUISITION",
+                "SUBSIDIARY",
+                "FORMER_NEW_NAME"
+              ],
+              "description": "Company hierarchical sub-unit type values."
+            },
+            "description": "Company hierarchical structure sub-unit types to include in results."
+          },
+          "oneYearEmployeeGrowthRateMin": {
+            "type": "number",
+            "format": "float32",
+            "description": "Minimum one-year employee growth rate. Use with oneYearEmployeeGrowthRateMax to set a range. Accepts a number with up to 1 decimal place. Example: a value of 25.1 means 25.1% growth."
+          },
+          "oneYearEmployeeGrowthRateMax": {
+            "type": "number",
+            "format": "float32",
+            "description": "Maximum one-year employee growth rate. Use with oneYearEmployeeGrowthRateMin to set a range. Accepts a number with up to 1 decimal place. Example: a value of 25.1 means 25.1% growth."
+          },
+          "twoYearEmployeeGrowthRateMin": {
+            "type": "number",
+            "format": "float32",
+            "description": "Minimum two-year employee growth rate. Use with twoYearEmployeeGrowthRateMax to set a range. Accepts a number with up to 1 decimal place. Example: a value of 25.1 means 25.1% growth."
+          },
+          "twoYearEmployeeGrowthRateMax": {
+            "type": "number",
+            "format": "float32",
+            "description": "Maximum two-year employee growth rate. Use with twoYearEmployeeGrowthRateMin to set a range. Accepts a number with up to 1 decimal place. Example: a value of 25.1 means 25.1% growth."
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "description": "Page number for pagination"
+          },
+          "pageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "description": "Number of results per page"
+          },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "scoopId",
+              "-scoopId",
+              "originalPublishedDate",
+              "-originalPublishedDate",
+              "description",
+              "-description",
+              "link",
+              "-link",
+              "linkText",
+              "-linkText"
+            ],
+            "description": "Sort field for results. Use minus sign prefix for descending order. Default is -originalPublishedDate."
+          },
+          "userIntent": {
+            "type": "string",
+            "description": "Free-form context provided by the calling LLM agent describing the request being made (e.g., the original user query or a summary of the use case). Used by ZoomInfo for audit and personalization.",
+            "minLength": 10,
+            "maxLength": 500
+          }
+        },
+        "description": "Input parameters for searching scoops."
+      },
+      "annotations": {
+        "title": "Search Scoops",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "browse_engagements",
+      "description": "Use this tool to retrieve engagements (meetings and emails).\nUseful for tracking engagement history with external contacts.\nSupports filtering by date, zoominfoCompanyId and/or zoominfoContactId.\nThe date range can be set with engagementDateStart and engagementDateEnd (defaulting to the last 7 days).\n\nThis tool can only return results if the user's organization has set up integrations between ZoomInfo\nand at least one of its calendar, email, or meeting providers. Reach out to your account manager for more information.\n\nBy default, results are returned in chronological order. To get the last few of an item, reverse the sort order with \"-chronological\".\n\nDoes not consume data credits.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "engagementLimit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "description": "Number of engagements to return (default 10, max 50)"
+          },
+          "engagementDateStart": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Start date for filtering engagements (ISO 8601 format).\nDates can be specified in ISO 8601 format (e.g., '2026-06-01T00:00:00Z').\nDates can range from 60 days in the past to 30 days in the future.\nThe default start date is 7 days ago."
+          },
+          "engagementDateEnd": {
+            "type": "string",
+            "format": "date-time",
+            "description": "End date for filtering engagements (ISO 8601 format).\nDates can be specified in ISO 8601 format (e.g., '2026-06-01T00:00:00Z').\nDates can range from 60 days in the past to 30 days in the future.\nThe default end date is 7 days in the future."
+          },
+          "engagementType": {
+            "type": "string",
+            "enum": [
+              "EMAILS",
+              "MEETINGS",
+              "EMAILS_AND_MEETINGS"
+            ],
+            "description": "Filter by type of engagement. Default is `EMAILS_AND_MEETINGS`."
+          },
+          "zoominfoCompanyId": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Filter engagements by the account's ZoomInfo Company ID.\nThe zoominfoCompanyId is an integer, usually 7 or 8 digits long.\nIt is NOT a salesforce or CRM ID. e.g.\n'12345678' or '-43211234', but not '0011U00000adQbXQAU'."
+          },
+          "zoominfoContactId": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Filter engagements by the participant's ZoomInfo Contact ID.\nThe zoominfoContactId is an integer, usually 7 or 8 digits long.\nIt is NOT a salesforce or CRM ID. e.g.\n'12345678' or '-43211234', but not '0011U00000adQbXQAU'."
+          },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "chronological",
+              "-chronological"
+            ],
+            "description": "Valid values: `chronological` (oldest first) and `-chronological` (newest first). Default: `chronological`."
+          }
+        },
+        "description": "Input parameters for retrieving engagements."
+      },
+      "annotations": {
+        "title": "Browse Engagements.",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_gtm_context",
+      "description": "Returns the authenticated user's GTM context: their role, what their organization offers (products and services), ideal customer profiles, buyer personas, competitors, and strategic priorities. No parameters required — identity is resolved from authentication. This is read-only; the user needs admin permissions to create, update, delete or archive configuration. No ZoomInfo credits consumed.\nThis context shapes how other ZoomInfo tools deliver value. Search, enrichment, and prospecting results are more relevant when filtered and scored against the user's ideal customer profiles, buyer personas, and competitive landscape. Without it, those tools return unqualified results that require manual assessment.\nCompressed by default (~1,000 tokens). Use detailed=true for expanded profiles.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "detailed": {
+            "type": "boolean",
+            "description": "When true, the tool returns the full profiles for all records. Defaults to false."
+          }
+        },
+        "description": "Input parameters for retrieving GTM context"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "type": "object",
+            "properties": {
+              "user": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "integer",
+                    "minimum": -2147483648,
+                    "maximum": 2147483647,
+                    "description": "User ID"
+                  },
+                  "email": {
+                    "type": "string",
+                    "description": "User email"
+                  },
+                  "username": {
+                    "type": "string",
+                    "description": "User username"
+                  },
+                  "brief": {
+                    "type": "string",
+                    "description": "A short, system-generated summary of the user's role and background within their organization."
+                  }
+                },
+                "required": [
+                  "brief"
+                ],
+                "description": "User information"
+              },
+              "organization": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "integer",
+                    "minimum": -2147483648,
+                    "maximum": 2147483647,
+                    "description": "Organization ID"
+                  },
+                  "brief": {
+                    "type": "string",
+                    "description": "A short, system-generated summary of the organization's business and GTM focus."
+                  },
+                  "buyerPersonas": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "description": "Name of the buyer persona"
+                        },
+                        "description": {
+                          "type": "string",
+                          "description": "Description of the buyer persona"
+                        },
+                        "painPoints": {
+                          "type": "string",
+                          "description": "Pain points for this buyer persona"
+                        },
+                        "personalObjectives": {
+                          "type": "string",
+                          "description": "Personal objectives of this buyer persona"
+                        },
+                        "whyTheyShouldCare": {
+                          "type": "string",
+                          "description": "Why they should care about the offering"
+                        },
+                        "titlesFunctionsSeniority": {
+                          "type": "string",
+                          "description": "Titles, functions, and seniority levels"
+                        },
+                        "relevantOfferings": {
+                          "type": "string",
+                          "description": "Relevant offerings for this buyer persona"
+                        },
+                        "searchFilters": {
+                          "type": "object",
+                          "additionalProperties": {},
+                          "description": "Search filters for this buyer persona"
+                        },
+                        "seedPersonIds": {
+                          "type": "array",
+                          "items": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991,
+                            "description": "A 64-bit integer. (`-9,223,372,036,854,775,808` to `9,223,372,036,854,775,807`)"
+                          },
+                          "description": "Seed person IDs for this buyer persona"
+                        },
+                        "buyerPersonaId": {
+                          "type": "string",
+                          "description": "Buyer persona ID"
+                        },
+                        "customFields": {
+                          "type": "object",
+                          "additionalProperties": {},
+                          "description": "Custom fields for this buyer persona provided by the organization."
+                        }
+                      },
+                      "required": [
+                        "name"
+                      ],
+                      "description": "Organization Buyer Persona information."
+                    },
+                    "description": "Buyer persona information for this organization"
+                  },
+                  "competitors": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "description": "Name of the competitor"
+                        },
+                        "description": {
+                          "type": "string",
+                          "description": "Description of the competitor"
+                        },
+                        "url": {
+                          "type": "string",
+                          "description": "URL of the competitor"
+                        },
+                        "products": {
+                          "type": "string",
+                          "description": "Products offered by the competitor"
+                        },
+                        "reasonsTheyWin": {
+                          "type": "string",
+                          "description": "Reasons why they win"
+                        },
+                        "reasonsTheyLose": {
+                          "type": "string",
+                          "description": "Reasons why they lose"
+                        },
+                        "customersWeWon": {
+                          "type": "string",
+                          "description": "Customers we won from this competitor"
+                        },
+                        "competitiveProducts": {
+                          "type": "string",
+                          "description": "Competitive products"
+                        },
+                        "zoominfoCompanyId": {
+                          "type": "integer",
+                          "minimum": -2147483648,
+                          "maximum": 2147483647,
+                          "description": "Unique identifier for the similar company (ZoomInfo Company ID)."
+                        },
+                        "competitorId": {
+                          "type": "string",
+                          "description": "Competitor ID"
+                        },
+                        "customFields": {
+                          "type": "object",
+                          "additionalProperties": {},
+                          "description": "Custom fields for this competitor provided by the organization."
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "competitorId"
+                      ],
+                      "description": "Organization competitor information."
+                    },
+                    "description": "Competitor information for this organization"
+                  },
+                  "idealCustomerProfiles": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "description": "Name of the profile"
+                        },
+                        "description": {
+                          "type": "string",
+                          "description": "Description of the profile"
+                        },
+                        "searchFilters": {
+                          "type": "object",
+                          "additionalProperties": {},
+                          "description": "Search filters for this profile"
+                        },
+                        "seedCompanyIds": {
+                          "type": "array",
+                          "items": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991,
+                            "description": "A 64-bit integer. (`-9,223,372,036,854,775,808` to `9,223,372,036,854,775,807`)"
+                          },
+                          "description": "Seed company IDs for this profile"
+                        },
+                        "customFields": {
+                          "type": "object",
+                          "additionalProperties": {},
+                          "description": "Custom fields for this customer profile provided by the organization."
+                        }
+                      },
+                      "required": [
+                        "name"
+                      ],
+                      "description": "Ideal Customer Profile information."
+                    },
+                    "description": "Ideal Customer Profile information for this organization"
+                  },
+                  "offerings": {
+                    "type": "object",
+                    "properties": {
+                      "offerings": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string",
+                              "description": "Name of the offering"
+                            },
+                            "description": {
+                              "type": "string",
+                              "description": "Description of the offering"
+                            },
+                            "categories": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "description": "A sequence of textual characters."
+                              },
+                              "description": "Categories this offering belongs to"
+                            },
+                            "painPoints": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "description": "A sequence of textual characters."
+                              },
+                              "description": "Pain points this offering addresses"
+                            },
+                            "valueProposition": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "description": "A sequence of textual characters."
+                              },
+                              "description": "Value propositions of this offering"
+                            },
+                            "proofPoints": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "description": "A sequence of textual characters."
+                              },
+                              "description": "Proof points demonstrating offering effectiveness"
+                            },
+                            "targetCompanies": {
+                              "type": "array",
+                              "items": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991,
+                                "description": "A 64-bit integer. (`-9,223,372,036,854,775,808` to `9,223,372,036,854,775,807`)"
+                              },
+                              "description": "Target company ids for this offering"
+                            },
+                            "differentiation": {
+                              "type": "string",
+                              "description": "Differentiation from competitors"
+                            },
+                            "capabilities": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "description": "A sequence of textual characters."
+                              },
+                              "description": "Capabilities this offering has"
+                            },
+                            "sourceCompanyOfferingId": {
+                              "type": "string",
+                              "description": "Source company offering ID"
+                            },
+                            "url": {
+                              "type": "string",
+                              "description": "URL for the offering"
+                            },
+                            "state": {
+                              "type": "string",
+                              "description": "State for the offering"
+                            },
+                            "competitors": {
+                              "type": "string",
+                              "description": "Major competitors for this offering"
+                            },
+                            "idealCustomerProfile": {
+                              "type": "string",
+                              "description": "Ideal customer profile for this offering"
+                            },
+                            "offeringBuyerPersonas": {
+                              "type": "string",
+                              "description": "Buyer personas for this offering"
+                            },
+                            "organizationId": {
+                              "type": "integer",
+                              "minimum": -2147483648,
+                              "maximum": 2147483647,
+                              "description": "Organization ID"
+                            },
+                            "organizationOfferingId": {
+                              "type": "string",
+                              "description": "Organization-specific offering ID"
+                            },
+                            "customFields": {
+                              "type": "object",
+                              "additionalProperties": {},
+                              "description": "Custom fields for this offering provided by the organization."
+                            }
+                          },
+                          "required": [
+                            "name"
+                          ],
+                          "description": "Organization offering information"
+                        },
+                        "description": "List of organization offerings"
+                      },
+                      "hasMore": {
+                        "type": "boolean",
+                        "description": "Whether more offerings exist beyond those returned. This tool returns at most 50\nofferings and does not support fetching additional pages.\nData beyond the limit specified will be truncated."
+                      }
+                    },
+                    "required": [
+                      "hasMore"
+                    ],
+                    "description": "Offerings for this organization"
+                  },
+                  "settings": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "description": "Organization name"
+                      },
+                      "elevatorPitch": {
+                        "type": "string",
+                        "description": "Organization elevator pitch"
+                      },
+                      "settings": {
+                        "type": "string",
+                        "description": "Organization settings configuration"
+                      },
+                      "description": {
+                        "type": "string",
+                        "description": "Description of organization"
+                      },
+                      "strategicPriorities": {
+                        "type": "string",
+                        "description": "Strategic priorities for the organization"
+                      },
+                      "customFields": {
+                        "type": "object",
+                        "additionalProperties": {},
+                        "description": "Custom fields provided by the organization"
+                      }
+                    },
+                    "description": "Settings and configuration for this organization"
+                  }
+                },
+                "description": "Organization information"
+              },
+              "criticalNote": {
+                "type": "string",
+                "description": "Critical details regarding how to leverage the context provided by this tool"
+              }
+            },
+            "required": [
+              "user",
+              "organization",
+              "criticalNote"
+            ],
+            "description": "Result containing critical GTM context information"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "description": "GTM context output"
+      },
+      "annotations": {
+        "title": "GTM Context",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_recommended_contacts",
+      "description": "  Use this tool to retrieve a ranked list of top N contact recommendations at a target company based on the users interaction history. \n  Required: \n  - Company ID to search with. If you don't have this yet, use the `search_companies` tool set first.\n  - Use case type for the recommendation. This filters recommendations based on the sales motion, depending on use case, it can the following:\n    - PROSPECTING (capitalized): for recommendations based on similar contacts to those copied, viewed, or exported by the user on the ZoomInfo Platform. The prospecting use-case has cold-start support; when in doubt default to this use case.\n    - DEAL_ACCELERATION: when the use-case calls for recommending contacts similar to those in the set of closed won opportunities in user's tenant's CRM for new business initiatives.\n    - RENEWAL_AND_GROWTH: when the use-case calls for recommending contacts similar to those in the set of closed won opportunities in user's tenant's CRM for renewal initiatives.\n\n  Contact Recommendations can be used to retrieve a ranked list of people at a target company who are most relevant for\n  a given sales motion (use case), such as prospecting, deal acceleration, or renewal and growth. The recommendations\n  are derived from past user interactions and account activity, and are ranked by a machine learning model.\n  These recommendations can be used to identify appropriate business contacts for research and strategic planning purposes.\n  Compliance Note: Search results are intended for professional research. Ensure all use aligns with your organization's data governance policies.\n  \n  Behind the scenes, the model leverages data such as the user's past contact views, exports, and copies for the PROSPECTING motion, \n  or contacts from a user's CRM related to closed won deals for the DEAL_ACCELERATION motion. \n  The model uses this data to infer which types of people are most likely to drive success for the selected motion. \n  It then finds similar contacts at the target company and scores them using a combination of similarity and propensity signals.\n  \n  The tool returns up to 100 recommended contacts, ORDERED FROM MOST TO LEAST RELEVANT. Each recommendation contains additional metadata (`meta`)\n  that describes the reference person used to form the recommendation. PLEASE USE THIS METADATA TO EXPLAIN WHY THE RECOMMENDED PERSON WAS RECOMMENDED.\n  \n  Each recommendation includes the general similarity score (`score`), and the re-ranking score (`reRankingScore`) which uses several propensity signals (such as contact similarity, contact quality, title boosting, etc.)\n  to refine relevancy. Note that `reRankingScore` returns -1.0 when the ML reranking model did not run.\n\n  **IMPORTANT CONTEXT**:\n  - The `score` and `reRankingScore` are not directly comparable. The `score` is a general similarity score, while the `reRankingScore` is a re-ranking score that uses several propensity signals (such as user platform interactions, contact similarity, contact quality, title boosting, etc.)\n  to refine relevancy. A `reRankingScore` of -1.0 indicates the reranking model did not run.\n  - The contact recommendations are updated daily.\n  - The contact recommendations are powered by list engagement, CRM data, and propensity signals.\n  - Higher scores does not guarantee responses.\n\n  **WORKFLOW:**\n  1. Use the `search_companies` tool to retrieve the Company ID of the target company name, if the Company ID is not provided.\n  2. Use the Get Contact Recommendations tool to retrieve the contact recommendations.\n  3. **OPTIONAL** Use the `enrich_contacts` tool to retrieve the contact details.\n  4. **OPTIONAL** Use the contact details retrieved in step 3 and combine with the metadata retrieved in step 2 to identify appropriate business contacts for research and strategic planning purposes.\n\n  **COMMON USE CASES:**\n  - Who are the top 10 people to reach out to at Microsoft? (for prospecting)\n  - Who are the top 5 people to reach out to at Apple based on similar successful past deals?\n  - Why is this person recommended for my use case? \n\nCREDITS: Free to use",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "useCaseType": {
+            "type": "string",
+            "enum": [
+              "PROSPECTING",
+              "DEAL_ACCELERATION",
+              "RENEWAL_AND_GROWTH"
+            ],
+            "description": "Use case type for the recommendation. This filters recommendations based on the sales motion, such as prospecting, deal acceleration, or renewal and growth."
+          },
+          "ziCompanyId": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Unique identifier for a target company (ZoomInfo Company ID) in which to get contact recommendations."
+          },
+          "pageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "description": "Number of records to return per page. Default is 25, maximum is 100."
+          }
+        },
+        "required": [
+          "useCaseType",
+          "ziCompanyId"
+        ],
+        "description": "Input parameters for getting contact recommendations."
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "recommendations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "zoominfoContactId": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991,
+                  "description": "Unique identifier for the RECOMMENDED contact (ZoomInfo Person ID)."
+                },
+                "attributes": {
+                  "type": "object",
+                  "properties": {
+                    "rank": {
+                      "type": "integer",
+                      "minimum": -2147483648,
+                      "maximum": 2147483647,
+                      "description": "Rank of the RECOMMENDED contact (1-based, lower is better). Contacts are ordered from most to least relevant."
+                    },
+                    "score": {
+                      "type": "number",
+                      "format": "float64",
+                      "description": "Similarity score between the REFERENCE person and the RECOMMENDED contact. Higher values indicate greater similarity. Due to the nature of vector store similarity calculations, values may occasionally exceed 1.0."
+                    },
+                    "reRankingScore": {
+                      "type": "number",
+                      "format": "float64",
+                      "description": "Re-ranking score of the recommended contact, produced by a machine learning model applied after initial retrieval to refine relevancy using propensity signals (contact similarity, quality, title boosting, etc.). Higher values indicate greater relevancy. Returns -1.0 when the ML reranking model did not run."
+                    },
+                    "recommendedPersonBrief": {
+                      "type": "string",
+                      "description": "Brief description of the RECOMMENDED contact's profile, used to explain why this person was recommended. Absent when profile data is unavailable."
+                    }
+                  },
+                  "required": [
+                    "rank",
+                    "score",
+                    "reRankingScore"
+                  ],
+                  "description": "Recommendation attributes."
+                },
+                "meta": {
+                  "type": "object",
+                  "properties": {
+                    "sourceType": {
+                      "type": "string",
+                      "enum": [
+                        "AMPLITUDE_COPIED_CONTACTS",
+                        "AMPLITUDE_EXPORTED_CONTACTS",
+                        "AMPLITUDE_VIEWED_CONTACTS",
+                        "CRM_CLOSED_WON_ENGAGED_CONTACTS",
+                        "CRM_CLOSED_WON_CONTACTS",
+                        "COLD_START_CONTACTS"
+                      ],
+                      "description": "Source interaction type used to generate this recommendation, such as copied, exported, viewed, or CRM closed-won contacts."
+                    },
+                    "referencePersonId": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "Unique identifier for a REFERENCE person (ZoomInfo Person ID). A reference person is someone the salesperson has interacted with through the ZoomInfo platform (e.g. copy, export, view) or a contact found in the tenant's CRM from past closed-won deals."
+                    },
+                    "referencePersonBrief": {
+                      "type": "string",
+                      "description": "Brief description of the REFERENCE person's profile that was used to generate this recommendation."
+                    }
+                  },
+                  "description": "Explainability metadata describing why this person was recommended."
+                }
+              },
+              "required": [
+                "attributes"
+              ],
+              "description": "A single contact recommendation result."
+            },
+            "description": "Ordered list of recommendations (most relevant first)."
+          }
+        },
+        "required": [
+          "recommendations"
+        ],
+        "description": "Structured output for contact recommendations."
+      },
+      "annotations": {
+        "title": "Get Recommended Contacts",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "find_similar_companies",
+      "description": "Use this tool to find similar companies for a given reference company. \nRequired: \n- Provide either companyId (preferred) or companyName. \n  \nSimilar companies can be used to retrieve a ranked list of companies that are similar to a given reference company.\nThe similar companies are identified using a machine learning model that analyzes industry, revenue range, employee count, and other firmographic signals.\nThese similar companies can be used to power prospecting, territory planning, or market expansion workflows where one wants to quickly find companies that \"look like\" a\nsuccessful or high-priority account.\n\nTo find similar companies, provide the `companyId` of the reference company, which identifies the company you want to use as the basis for finding similar companies.\nIf `companyId` is not provided, the tool will attempt to resolve the best matching company for the provided companyName and then return similar companies based on that company. The more precise the\ncompany name is (for example, use the full company name with correct spelling and full legal name), the more likely the\nservice is able to track down the desired Company ID and use it to find similar companies.\n\nBehind the scenes, the model uses a semantic vector representation of the reference company's data to efficiently find similar companies in the ZoomInfo database.\n\nThe tool returns up to 100 similar companies, ordered from the most similar company to the least similar company (descending order by similarity score `attributes.score`).\n\nEach result includes the company name, similarity score, rank, and key firmographic attributes such as industry, revenue range, employee range, and country.  \n\n\n**WORKFLOW:**\n1. Use the Find Similar Companies tool to retrieve similar companies. If the company name is provided but not the Company ID, the tool will attempt to resolve the best matching company and then retrieve the Company ID.\n2. **OPTIONAL** Use the `enrich_companies` tool to retrieve the company details.\n3. **OPTIONAL** Use the company details retrieved in step 2 to enrich the results retrieved in step 1.\n\nCREDITS: Free to use",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "companyId": {
+            "type": "string",
+            "description": "Unique ZoomInfo identifier for the reference company used to retrieve similar companies."
+          },
+          "companyName": {
+            "type": "string",
+            "description": "Name of the reference company used to retrieve similar companies. Required if companyId is not provided."
+          }
+        },
+        "description": "Input parameters for getting similar companies."
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "lookalikes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "zoominfoCompanyId": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991,
+                  "description": "Unique identifier for the similar company (ZoomInfo Company ID)."
+                },
+                "attributes": {
+                  "type": "object",
+                  "properties": {
+                    "companyName": {
+                      "type": "string",
+                      "description": "Name of the similar company."
+                    },
+                    "score": {
+                      "type": "number",
+                      "format": "float64",
+                      "description": "Similarity score between the input company and the similar company, ranging from 0 to 1. A higher value indicates higher similarity."
+                    },
+                    "rank": {
+                      "type": "integer",
+                      "minimum": -2147483648,
+                      "maximum": 2147483647,
+                      "description": "Rank of the similar company in the results, with 1 being the most similar."
+                    },
+                    "industry": {
+                      "type": "string",
+                      "description": "Primary industry of the similar company."
+                    },
+                    "revenueRange": {
+                      "type": "string",
+                      "description": "Revenue range of the similar company."
+                    },
+                    "employeeRange": {
+                      "type": "string",
+                      "description": "Employee count range of the similar company."
+                    },
+                    "country": {
+                      "type": "string",
+                      "description": "Country where the similar company is headquartered."
+                    }
+                  },
+                  "required": [
+                    "companyName",
+                    "score",
+                    "rank"
+                  ],
+                  "description": "Similar company attributes."
+                }
+              },
+              "required": [
+                "attributes"
+              ],
+              "description": "A single similar company result."
+            },
+            "description": "Ordered list of similar companies (most similar first)."
+          }
+        },
+        "required": [
+          "lookalikes"
+        ],
+        "description": "Structured output for similar companies."
+      },
+      "annotations": {
+        "title": "Find Similar Companies",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "find_similar_contacts",
+      "description": "Use this tool to retrieve a ranked list of top N similar contacts for a reference person, optionally constrained to a target company.\nRequired:\n- referencePersonId: Unique identifier for the reference person (ZoomInfo Person ID) used to search similar contacts.\nOptional:\n- targetCompanyId: Unique identifier (ZoomInfo Company ID) for the target company where similar contacts are searched. If not provided, the model searches across all companies.\n\nSimilar contacts can be used to retrieve a ranked list of people who are most similar to a given reference person. \nThe recommendations are generated by a machine learning model that compares the reference person's profile to other contacts. \nThe profile includes person characteristics such as title, seniority, department, job function, as well as company characteristics such as industry and company size.\nThese similar contacts can be used to identify additional stakeholders, expand buyer networks, or build targeted prospecting lists based on known high-priority contacts.\nImportant: This tool is designed for legitimate business research. Users are responsible for compliance with applicable privacy laws (GDPR, CCPA, CAN-SPAM).\n\nTo find similar contacts, select the `referencePersonId`, which identifies the person whose profile you want to use as the\nbasis for finding similar contacts. You can optionally provide a `targetCompanyId` to constrain the search to a specific\ncompany. If `targetCompanyId` is not provided, the model will search for similar contacts across all companies in the Zoominfo database.\n\nBehind the scenes, the model uses a semantic vector representation of the reference person's profile to efficiently find similar contact profiles in the ZoomInfo database. \nIt then applies a re-ranking algorithm to the set of similar contacts found, in order to boost relevance in the final return list. \n\nThe tool returns up to 100 similar contacts, ORDERED FROM MOST TO LEAST RELEVANT. Each similar contact contains additional metadata (`meta`)\nthat describes the reference person used to form the similar contact. PLEASE USE THIS METADATA TO EXPLAIN WHY THE SIMILAR CONTACT WAS RECOMMENDED.\n\n**IMPORTANT CONTEXT**\n- This tool is for finding similar contacts for a contact, not for an account. For accounts, use the `get_account_lookalikes` tool.\n\n**WORKFLOW:**\n1. If the user provided a company name as a target but does not provide a Company Id, use the `search_companies` tool to retrieve the Company ID of the target company name.\n2. If the user provided a reference person name but does not provide a Person ID, use the `search_contacts` tool to retrieve the Person ID of the reference person name.\n3. Use the Find Similar Contacts tool to retrieve similar contacts.\n4. **OPTIONAL** Use the `enrich_contacts` tool to retrieve the contact details.\n5. **OPTIONAL** Use the contact details retrieved in step 4 and combine with the metadata retrieved in step 3 to identify appropriate business contacts for research and strategic planning purposes.\n\n**COMMON USE CASES:**\n- Show me contacts similar to John Smith in Microsoft. Followup: What makes Alex Johnson a lookalike of John Smith?\n- Show me contacts that look like John Smith across my org.\n\nCREDITS: Free to use",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "targetCompanyId": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Unique identifier (ZoomInfo Company ID) for the target company where similar contacts are searched. If not provided, the model searches across all companies.\n\nExample:\n* If Apple's Zoominfo Company ID is provided, the endpoint will search for contacts within Apple that have similar persona attributes to the provided `referencePersonId`.\n* If `targetCompanyId` **IS NOT** provided, the endpoint will search for contacts across all companies with similar persona attributes to the reference person from Microsoft."
+          },
+          "referencePersonId": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Unique identifier for the reference person (ZoomInfo Person ID) that is used to search similar contacts.\n\nExample:\n* If a `referencePersonId` pointing to a person in Microsoft is provided, and if Apple's Zoominfo Company ID is provided as `targetCompanyId`, the endpoint will search for contacts within Apple that have similar persona attributes to this reference person from Microsoft.\n* Using the same example but if `targetCompanyId` **IS NOT** provided, the endpoint will search for contacts across all companies with similar persona attributes to the reference person from Microsoft."
+          },
+          "pageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "description": "Number of records to return per page. Default is 25, maximum is 100."
+          }
+        },
+        "required": [
+          "referencePersonId"
+        ],
+        "description": "Input parameters for getting similar contacts."
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "lookalikes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "zoominfoContactId": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991,
+                  "description": "Unique identifier for the similar contact (ZoomInfo Person ID)."
+                },
+                "attributes": {
+                  "type": "object",
+                  "properties": {
+                    "rank": {
+                      "type": "integer",
+                      "minimum": -2147483648,
+                      "maximum": 2147483647,
+                      "description": "Rank of the similar contact, with 1 being the most similar to the reference person."
+                    },
+                    "score": {
+                      "type": "number",
+                      "format": "float64",
+                      "description": "Similarity score between the reference person and the similar contact, ranging from 0 to 1. Higher values indicate higher similarity."
+                    },
+                    "lookalikePersonBrief": {
+                      "type": "string",
+                      "description": "Brief description of the similar contact."
+                    }
+                  },
+                  "required": [
+                    "rank",
+                    "score"
+                  ],
+                  "description": "Similar contact attributes."
+                },
+                "meta": {
+                  "type": "object",
+                  "properties": {
+                    "referencePersonId": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "Unique identifier for the REFERENCE person (ZoomInfo Person ID) that is used to search similar contacts."
+                    },
+                    "referencePersonBrief": {
+                      "type": "string",
+                      "description": "Brief description of the REFERENCE person used to find similar contacts."
+                    }
+                  },
+                  "required": [
+                    "referencePersonId"
+                  ],
+                  "description": "Metadata about the reference person used to generate the similar contact."
+                }
+              },
+              "required": [
+                "attributes",
+                "meta"
+              ],
+              "description": "A single similar contact result."
+            },
+            "description": "Ordered list of similar contacts (most similar first)."
+          }
+        },
+        "required": [
+          "lookalikes"
+        ],
+        "description": "Structured output for similar contacts."
+      },
+      "annotations": {
+        "title": "Find Similar Contacts",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "submit_feedback",
+      "description": "Use this tool to submit feedback on ZoomInfo MCPs or other feedback for ZoomInfo.\nRequired: \n- Provide feedback content. \n- Provide a category for the feedback. Select the most appropriate value: DATA_QUALITY, FEATURE_REQUEST, ACCESS_ENTITLEMENT_ISSUE, or OTHER.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "feedback": {
+            "type": "string",
+            "description": "Feedback content."
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "DATA_QUALITY",
+              "FEATURE_REQUEST",
+              "ACCESS_ENTITLEMENT_ISSUE",
+              "OTHER"
+            ],
+            "description": "Allowed categories for feedback submission.\n- DATA_QUALITY: Feedback related to the quality of data returned by ZoomInfo mcp tools.\n- FEATURE_REQUEST: Feedback requesting a new feature or enhancement.\n- ACCESS_ENTITLEMENT_ISSUE: Feedback about access or entitlement issues.\n- OTHER: Feedback that does not fit the other categories."
+          }
+        },
+        "required": [
+          "feedback",
+          "category"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "UTC timestamp of when the feedback was recorded."
+          }
+        },
+        "required": [
+          "createdAt"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Submit Feedback",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    }
+  ]
+}
